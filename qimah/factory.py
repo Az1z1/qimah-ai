@@ -29,7 +29,9 @@ SIGNALS = (
     {"code": "sector", "ar": "مرجع لسياق استخدام الإنترنت", "en": "Internet usage context",
      "url": CST, "not": "Does not establish demand or permission to reuse a table."},
 )
-STAGES = ("discovery", "market", "governance", "builder", "verification")
+DEMO_SOURCE = "SYNTHETIC-TRAFFIC"
+DEMO_CSV = "region,year,internet_access_pct\nriyadh,2025,95\nmakkah,2025,90\neastern,2024,87"
+STAGES = ("discovery", "market", "governance", "builder", "verification", "reflection")
 
 
 class Signal(BaseModel):
@@ -57,7 +59,7 @@ class Scenario(BaseModel):
 
 class FactoryInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    scope: Literal["national", "regional"] = "national"
+    scope: Literal["national", "regional", "traffic_demo"] = "national"
     regional_csv: str = Field("", max_length=12_000)
     permission_confirmed: StrictBool = False
     rights: Literal["unknown", "authorized_internal", "open_licensed"] = "unknown"
@@ -69,10 +71,10 @@ class FactoryInput(BaseModel):
     def reject_conflicts(self):
         if len({x.ref.casefold() for x in self.signals}) != len(self.signals):
             raise ValueError("Duplicate evidence reference")
-        if self.scope == "national" and (
+        if self.scope != "regional" and (
             self.regional_csv or self.permission_confirmed or self.source_id or self.rights != "unknown"
         ):
-            raise ValueError("Unexpected regional inputs in national mode")
+            raise ValueError("Unexpected user-supplied regional inputs in this mode")
         return self
 
 
@@ -86,6 +88,8 @@ class State(TypedDict, total=False):
     governance: dict
     product: dict
     checks: dict
+    candidates: list[dict]
+    review: dict
 
 
 def timed(state, stage, status):
@@ -96,7 +100,7 @@ def timed(state, stage, status):
 
 
 def discover(state):
-    regional = state["request"].scope == "regional"
+    regional = state["request"].scope != "national"
     return {
         "opportunity": {
             "code": "digital-readiness",
@@ -121,11 +125,13 @@ def research(state):
 
 def govern(state):
     r = state["request"]
-    allowed = r.scope == "national" or bool(
+    demo = r.scope == "traffic_demo"
+    allowed = demo or r.scope == "national" or bool(
         r.permission_confirmed and r.regional_csv and r.source_id and r.rights != "unknown"
     )
-    info = {"allowed_to_build": allowed, "rights": "bundled_cc_by" if r.scope == "national" else r.rights,
-            "source_id": "ITU-WDI" if r.scope == "national" else r.source_id,
+    info = {"allowed_to_build": allowed, "rights": "bundled_cc_by" if r.scope == "national" else "bundled_synthetic" if demo else r.rights,
+            "source_id": "ITU-WDI" if r.scope == "national" else DEMO_SOURCE if demo else r.source_id,
+            "synthetic": demo,
             "external_share_approved": False}
     return {"governance": info, "trace": timed(state, "governance", "ready" if allowed else "blocked")}
 
@@ -151,19 +157,27 @@ def regional_rows(text):
         keys.add(key)
         output.append({"label": region, "ar": REGIONS[region], "en": region.replace("_", " ").title(),
                        "year": year_i, "value": round(metric, 2)})
-    years = sorted({r["year"] for r in output if sum(x["year"] == r["year"] for x in output) >= 2})
-    if not years:
-        raise ValueError("At least two comparable regions for a shared year are required")
-    return sorted([r for r in output if r["year"] in years], key=lambda r: (r["year"], -r["value"], r["label"]))
+    return sorted(output, key=lambda r: (r["year"], -r["value"], r["label"]))
+
+
+def comparable_years(rows):
+    counts = {}
+    for row in rows:
+        year = row["year"]
+        counts[year] = counts.get(year, 0) + 1
+    return {year for year, count in counts.items() if count >= 2}
 
 
 def build(state):
     req = state["request"]
-    if req.scope == "regional":
+    demo = req.scope == "traffic_demo"
+    if req.scope != "national":
         try:
-            rows = regional_rows(req.regional_csv)
+            rows = state.get("candidates")
+            if rows is None:
+                rows = regional_rows(DEMO_CSV if demo else req.regional_csv)
         except (csv.Error, ValueError) as exc:
-            raise ValueError("Choose a valid aggregate CSV: region,year,internet_access_pct; include two regions with a shared year, unique rows, and percentages from 0 to 100.") from exc
+            raise ValueError("Choose a valid aggregate CSV: region,year,internet_access_pct; include unique rows and percentages from 0 to 100.") from exc
         unit = "pct"
     else:
         rows = [{"label": str(x["year"]), "ar": str(x["year"]), "en": str(x["year"]),
@@ -173,7 +187,7 @@ def build(state):
     a = req.scenario.model_dump()
     economics = simulate(**{**a, "adoption": a["adoption"] / 100}, monthly_savings=0)
     return {
-        "product": {"rows": rows, "unit": unit, "scope": req.scope, "economics": economics,
+        "product": {"rows": rows, "unit": unit, "scope": "regional" if demo else req.scope, "economics": economics,
                     "assumptions": a, "model": "Paid software and support, not raw-data resale"},
         "trace": timed(state, "builder", "prototype_built"),
     }
@@ -190,6 +204,8 @@ def verify(state):
         "unique_rows": len({(r["label"], r["year"]) for r in rows}) == len(rows),
         "attributed": bool(state["governance"]["source_id"]),
     }
+    if regional:
+        tests["comparable_periods"] = bool(rows) and {r["year"] for r in rows} == comparable_years(rows)
     passed = all(tests.values())
     return {
         "checks": {"tests": tests, "status": "technically_checked" if passed else "failed",
@@ -198,8 +214,32 @@ def verify(state):
     }
 
 
+def reflect(state):
+    """Issue one correction plan, never change values or relax governance."""
+    rows = state["product"]["rows"]
+    years = comparable_years(rows)
+    retained = [r for r in rows if r["year"] in years]
+    excluded = sorted({r["year"] for r in rows} - years)
+    tests = state["checks"]["tests"]
+    safe = bool(retained and excluded) and all(v for k, v in tests.items() if k != "comparable_periods")
+    return {
+        "candidates": retained if safe else [],
+        "review": {"attempts": int(safe), "excluded_years": excluded,
+                   "excluded_rows": len(rows) - len(retained) if safe else 0,
+                   "reason": "incomplete_years" if safe else "no_shared_year" if not years else "verification_failed"},
+        "trace": timed(state, "reflection", "retry_planned" if safe else "needs_input"),
+    }
+
+
+def after_verification(state):
+    tests = state["checks"]["tests"]
+    if not tests.get("comparable_periods", True) and not state.get("review"):
+        return "review"
+    return "stop"
+
+
 graph = StateGraph(State)
-for name, callback in zip(STAGES, (discover, research, govern, build, verify), strict=True):
+for name, callback in zip(STAGES, (discover, research, govern, build, verify, reflect), strict=True):
     graph.add_node(name, callback)
 graph.add_edge(START, "discovery")
 graph.add_edge("discovery", "market")
@@ -207,14 +247,25 @@ graph.add_edge("market", "governance")
 graph.add_conditional_edges("governance", lambda s: "builder" if s["governance"]["allowed_to_build"] else "stop",
                             {"builder": "builder", "stop": END})
 graph.add_edge("builder", "verification")
-graph.add_edge("verification", END)
+graph.add_conditional_edges("verification", after_verification, {"review": "reflection", "stop": END})
+graph.add_conditional_edges("reflection", lambda s: "retry" if s["review"]["attempts"] else "stop",
+                            {"retry": "builder", "stop": END})
 pipeline = graph.compile()
 
 
 def run_factory(body, national=None):
     req = FactoryInput.model_validate(body)
     state = pipeline.invoke({"request": req, "national": national or [], "started": perf_counter()})
-    return {k: state[k] for k in ("opportunity", "market", "governance", "product", "checks", "trace") if k in state}
+    result = {k: state[k] for k in ("opportunity", "market", "governance", "product", "checks", "trace", "review") if k in state}
+    passed = result.get("checks", {}).get("status") == "technically_checked"
+    if not passed:
+        result.pop("product", None)
+    result["decision"] = (
+        "blocked" if not state["governance"]["allowed_to_build"]
+        else "limited_trial" if passed and state["request"].scope == "national"
+        else "needs_evidence"
+    )
+    return result
 
 
 def export_product(result, ar=True):

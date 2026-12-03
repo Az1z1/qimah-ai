@@ -1,4 +1,4 @@
-import { render as renderFactory, connect as connectFactory } from "./factory.js?v=factory-2";
+import { render as renderFactory, connect as connectFactory } from "./factory.js?v=factory-3";
 
 const $=s=>document.querySelector(s), main=$("#main"), nav=$("#nav");
 const keys=["overview","factory","sources","lab","economics","report","settings"];
@@ -70,7 +70,7 @@ const factoryContext=()=>({l,esc,head,region,field,button,gridTable,api,notice,f
 const views={overview,factory:()=>renderFactory(factoryContext()),sources:sourcesView,report:reportView,lab:labView,economics:economicsView,settings:settingsView};
 function paint(){
  const raw=location.hash.slice(1);
- current=keys.includes(raw)?raw:"overview";
+ current=keys.includes(raw)?raw:"factory";
  document.documentElement.lang=lang;document.documentElement.dir=l("rtl","ltr");
  document.title=l("قيمة | QIMAH","QIMAH | Data workspace");
  const brand=document.querySelector(".brand strong");brand.textContent=l("قيمة","QIMAH");
@@ -78,7 +78,7 @@ function paint(){
  $("[data-t=footer]").textContent=l("مشروع تعليمي مستقل. لا يمثل منتجًا رسميًا أو اعتمادًا من سدايا.","Independent educational project. Not an official SDAIA product or endorsement.");
  $("#lang").textContent=l("EN","العربية");$("#lang").setAttribute("aria-label",l("Switch to English","التبديل إلى العربية"));
  nav.setAttribute("aria-label",l("التنقل الرئيسي","Main navigation"));
- nav.innerHTML=keys.map((k,i)=>`<a href="#${k}" ${k===current?'aria-current="page"':""}>${names[lang][i]}</a>`).join("");
+ nav.innerHTML=["factory",...keys.filter(k=>k!=="factory")].map(k=>`<a href="#${k}" ${k===current?'aria-current="page"':""}>${names[lang][keys.indexOf(k)]}</a>`).join("");
  main.innerHTML=views[current]();
  bind();
 }

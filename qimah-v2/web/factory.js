@@ -9,7 +9,8 @@ export function render(g) {
     `<ol class="factory-steps" aria-label="${l("خطوات الاستخدام","Workflow steps")}">${labels.map((x,i)=>`<li><b>0${i+1}</b>${x}</li>`).join("")}</ol>
     <form id="factory-form" class="factory-form">
     <article class="block factory-start"><div class="card-top">01 / DATA</div><h2>${l("ابدأ بنطاق البيانات","Choose your data scope")}</h2>
-    ${field(l("نطاق النموذج","Prototype scope"),`<select name="scope">${opts([["national",l("المرصد الوطني • بيانات ITU المنشورة","National benchmark • published ITU data")],["regional",l("مقارنة المناطق • بيانات مصرّح بها","Regional benchmark • authorized data")]])}</select>`)}
+    ${field(l("نطاق النموذج","Prototype scope"),`<select name="scope">${opts([["national",l("المرصد الوطني • بيانات ITU المنشورة","National benchmark • published ITU data")],["traffic_demo",l("مثال المرور • بيانات اصطناعية","Traffic walkthrough • synthetic data")],["regional",l("مقارنة المناطق • بيانات مصرّح بها","Regional benchmark • authorized data")]])}</select>`)}
+    <aside id="traffic-context" class="note detail-line" hidden><strong>${l("سؤال التجربة: أين نختبر خدمة مرورية رقمية؟","Pilot question: where could we test a digital traffic service?")}</strong><p>${l("المؤشر الوطني يعطي سياقًا فقط. قبل اختيار منطقة فعليًا نحتاج مجاميع استخدام الخدمة حسب القناة والمنطقة، ومؤشر اتصال إقليمي بتعريف وفترة متطابقين وحقوق استخدام مؤكدة. الأرقام هنا تعليمية وليست من المرور.","The national indicator is context only. A real decision needs authorized service volumes by channel and region, plus a comparable regional connectivity measure. The figures here are synthetic, not traffic department data.")}</p></aside>
     <div id="regional-fields" hidden>
     ${field(l("معرّف المصدر (بدون أسماء أو أسرار)","Source ID (no names or secrets)"),'<input name="source_id" placeholder="ICT-2025" maxlength="32" pattern="[a-zA-Z][a-zA-Z0-9_\\-]{2,31}">')}
     ${field(l("حقوق الاستخدام","Reuse rights"),`<select name="rights">${opts([["unknown",l("غير مؤكدة","Unconfirmed")],["authorized_internal",l("تصريح للاستخدام الداخلي","Authorized internal use")],["open_licensed",l("ترخيص مفتوح تمت مراجعته","Reviewed open licence")]])}</select>`)}
@@ -48,8 +49,10 @@ export function connect(g) {
   const working=()=>l("جارٍ بناء النموذج…","Building the prototype…");
   function updateScope(){
     const regional=el.elements.scope.value==="regional";
+    const demo=el.elements.scope.value==="traffic_demo";
     $("#regional-fields").hidden=!regional;
-    buildButton.textContent=mem.pending?working():regional?l("ابنِ المقارنة الإقليمية","Build the regional comparison"):l("جرّب النموذج الوطني","Try the national prototype");
+    $("#traffic-context").hidden=!demo;
+    buildButton.textContent=mem.pending?working():demo?l("شغّل مثال المرور","Run the traffic walkthrough"):regional?l("ابنِ المقارنة الإقليمية","Build the regional comparison"):l("جرّب النموذج الوطني","Try the national prototype");
     buildButton.disabled=!!mem.pending;
   }
   function invalidate(){
@@ -77,6 +80,7 @@ export function connect(g) {
   const feedback=()=>({
     success:l("اكتمل بناء النموذج.","Prototype build completed."),
     blocked:l("أوقفت الحوكمة البناء. راجع البيانات والموافقة.","Governance blocked the build. Check data and permission."),
+    needs_evidence:l("البيانات غير كافية للمقارنة. راجع بطاقة القرار.","There is not enough comparable data. Review the decision card."),
     invalid_csv:l("تعذّرت قراءة CSV. تأكد من الأعمدة المطلوبة، ونسب من 0 إلى 100، ومنطقتين على الأقل في السنة نفسها بدون تكرار.","Invalid CSV. Check the required columns, use values from 0 to 100, and include two distinct regions in the same year."),
     error:l("تعذّر بناء النموذج. راجع المدخلات وحاول مرة ثانية.","The prototype could not be built. Check the inputs and try again."),
   })[mem.feedback];
@@ -104,30 +108,42 @@ export function connect(g) {
     const product=v.product, lang=l("ar","en");
     const month=n=>new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(n);
     const checked=v.checks?.status==="technically_checked";
-    const decisionTitle=!product?l("لا تبنِ قبل استكمال البيانات والحقوق","Do not build until data and rights are confirmed"):
-      checked?l("جرّب النموذج على مهمة واحدة، ولا تعتبر الطلب مثبتًا","Test the prototype on one task; demand is not proven"):
-      l("راجع البيانات قبل استخدام النموذج","Review the data before using this prototype");
+    const demo=v.governance.synthetic, blocked=v.decision==="blocked", review=v.review;
+    const decisionTitle={
+      blocked:l("متوقف","Blocked"),
+      limited_trial:l("جاهز لتجربة محدودة","Ready for a limited trial"),
+      needs_evidence:l("يحتاج أدلة","Needs evidence"),
+    }[v.decision];
+    const stages={discovery:l("الاكتشاف","Discovery"),market:l("السوق","Market"),governance:l("الحوكمة","Governance"),builder:l("البناء","Builder"),verification:l("التحقق","Verification"),reflection:l("المراجعة والتصحيح","Review and correction")};
+    const retryStatus={retry_planned:l("إعادة بناء مرة واحدة","One rebuild planned"),needs_input:l("بيانات مكملة مطلوبة","Additional data required")};
     const rows=product?.rows||[], latest=rows.at(-1);
-    const evidence=!checked?l("ما فيه نتيجة اجتازت التحقق.","No result has passed verification."):
+    const evidence=blocked?l("توقف البناء قبل استخدام البيانات لعدم اكتمال متطلبات الحوكمة.","Build stopped before using the data because governance requirements were incomplete."):
+      !checked?l("لا توجد منطقتان قابلتان للمقارنة في سنة واحدة، أو لم تجتز البيانات التحقق.","No comparable pair shares a year, or the data did not pass verification."):
+      demo?l("اجتاز المثال الاصطناعي الفحص، لكنه لا يوصي بمنطقة حقيقية.","The synthetic example passed its checks; it does not recommend a real region."):
       product.scope==="national"?l(`المؤشر الوطني: ${month(latest.value)} اشتراك نطاق ثابت لكل 100 شخص في ${latest.year}.`,`National evidence: ${month(latest.value)} fixed broadband subscriptions per 100 people in ${latest.year}.`):
-      l("النموذج يقارن المناطق ضمن السنة نفسها حسب البيانات المدخلة.","The prototype compares regions within the same year using your inputs.");
+      l("المناطق قابلة للمقارنة ضمن السنة نفسها حسب البيانات المدخلة؛ التصريح ليس تحققًا مستقلاً.","Input regions are comparable within the same year; declared rights are not independently verified.");
     const gap=v.market.status==="review_required"?
       l("إشارات الميزانية أو التجربة مسجّلة، لكنها تحتاج مراجعة بشرية.","Reported budget or pilot signals need human review."):
       l("الطلب والاستعداد للدفع غير مثبتين.","Demand and willingness to pay remain unproven.");
-    const next=!product?l("اختر بيانات مصرح بها، وأكمل معرّف المصدر وإقرار الاستخدام.","Provide authorized data, a source ID, and a rights declaration."):
-      checked?l("قارن مع فريق واحد زمن إنجاز المهمة ونسبة الأرقام المرتبطة بمصادرها.","With one team, compare task time and the share of figures traceable to a source."):
-      l("أعد فحص القيم والتغطية والمصدر ثم شغّل النموذج.","Check values, coverage, and source, then rebuild.");
-    root.innerHTML=`<article class="block feature section-gap"><div class="action-row"><span class="pill">${product?v.checks.status==="technically_checked"?l("نموذج اختُبر تقنيًا","Technically checked prototype"):l("فشل الفحص","Checks failed"):l("البناء محجوب","Build blocked")}</span>${packet.download?.[lang]?`<button type="button" id="factory-download" class="ghost">${l("نزّل النموذج HTML","Download HTML prototype")}</button>`:""}</div>
+    const next=blocked?l("اختر بيانات مصرح بها، وأكمل معرّف المصدر وإقرار الاستخدام.","Provide authorized data, a source ID, and a rights declaration."):
+      demo?l("اطلب بيانات مجمّعة مصرّح بها عن استخدام الخدمة حسب القناة والمنطقة ومؤشر اتصال قابل للمقارنة.","Obtain authorized regional service volumes by channel and comparable connectivity data."):
+      !checked?l("أضف منطقتين على الأقل ضمن سنة واحدة وتعريف موحّد للمؤشر.","Supply at least two regions in the same year and use a consistent indicator definition."):
+      l("قارن مع فريق واحد زمن إنجاز المهمة ونسبة الأرقام المرتبطة بمصادرها. ليست موافقة إطلاق.","With one team, compare task time and the share of figures traceable to a source. This is not release approval.");
+    const source=demo?l("مثال اصطناعي داخلي، ليس بيانات حكومية","Bundled synthetic fixture, not government data"):v.governance.source_id||l("لم يقدم معرّف مصدر","No source ID supplied");
+    const reviewNote=review?.attempts?l(`استبعدت المراجعة ${review.excluded_rows} من الصفوف للسنوات غير القابلة للمقارنة (${review.excluded_years.join("، ")}) وأعادت البناء مرة واحدة دون تغيير القيم.`,`Review excluded ${review.excluded_rows} row(s) for incomplete years (${review.excluded_years.join(", ")}) and rebuilt once without changing values.`):
+      review?l("توقفت المراجعة دون إعادة بناء: لا يمكن إنشاء مقارنة من المدخلات المتاحة.","Review stopped without a rebuild: the supplied data could not support a comparison."):"";
+    root.innerHTML=`<article class="block feature section-gap"><div class="action-row"><span class="pill">${demo?l("بيانات اصطناعية","Synthetic data"):l("بطاقة قرار التجربة","Pilot decision card")}</span>${packet.download?.[lang]?`<button type="button" id="factory-download" class="ghost">${l("نزّل النموذج HTML","Download HTML prototype")}</button>`:""}</div>
     <div class="card-top detail-line">${esc(v.opportunity[lang])}</div>
     <h2 class="detail-line">${esc(decisionTitle)}</h2>
-    <dl class="factory-decision"><div><dt>${l("ما الذي أثبتناه؟","What did we establish?")}</dt><dd>${esc(evidence)}</dd></div><div><dt>${l("ما الذي لم يثبت؟","What is unproven?")}</dt><dd>${esc(gap)}</dd></div><div><dt>${l("الخطوة التالية","Next step")}</dt><dd>${esc(next)}</dd></div></dl>
+    <dl class="factory-decision"><div><dt>${l("السبب","Reason")}</dt><dd>${esc(evidence)}</dd></div><div><dt>${l("المصدر","Source")}</dt><dd>${esc(source)}</dd></div><div><dt>${l("ما الذي لم يثبت؟","What is unproven?")}</dt><dd>${esc(gap)}</dd></div><div><dt>${l("الخطوة التالية","Next step")}</dt><dd>${esc(next)}</dd></div></dl>
+    ${reviewNote?`<p class="note detail-line">${esc(reviewNote)}</p>`:""}
     ${product?`<div class="factory-result"><div><h3>${product.unit==="pct"?l("الوصول للإنترنت حسب المنطقة (%)","Internet access by region (%)"):l("اشتراكات النطاق الثابت لكل 100 شخص","Fixed broadband subscriptions per 100 people")}</h3>${product.scope==="regional"?field(l("سنة المقارنة","Comparison year"),`<select id="factory-year">${[...new Set(product.rows.map(x=>x.year))].reverse().map(y=>`<option>${y}</option>`).join("")}</select>`):`<p class="note">${l("بيانات وطنية، وليست إقليمية","National, not regional data")} · <a href="https://data.worldbank.org/indicator/IT.NET.BBND.P2?locations=SA" target="_blank" rel="noopener noreferrer">ITU / WDI</a> · CC BY 4.0</p>`}<div id="factory-chart"></div></div>
     </div><details class="factory-scenario detail-line"><summary>${l("عرض سيناريو الجدوى الافتراضي","Show illustrative economics")}</summary><p>${l("النموذج المقترح: ترخيص التحليل والدعم، لا بيع البيانات الخام. الأرقام التالية افتراضات فقط، وليست إيرادات فعلية.","Proposed model: license analytics and support rather than reselling raw data. These are assumptions, not actual revenue.")}</p><p>${l("صافي الفترة المفترض","Illustrative period net")}: <strong><bdi>${month(product.economics.profit)} SAR</bdi></strong></p></details>`:""}</article>
     <div class="grid two section-gap"><article class="block"><h2>${l("ما عندنا من أدلة","Evidence on hand")}</h2><span class="pill">${status(v.market.status)}</span>
     <ul class="source-list">${v.market.context.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x[lang])}</a><small>${l("سياق فقط، وليس تحققًا من الطلب.","Context only, not customer validation.")}</small></li>`).join("")}</ul>
     <p>${Object.entries(v.market.counts).map(([k,val])=>`${kinds[k]}: ${val}`).join(" · ")}</p></article>
-    <article class="block"><h2>${l("سجل الوكلاء والفحص","Agent and verification trace")}</h2>${gridTable([l("المرحلة","Stage"),l("الحالة","Status"),l("الوقت (ms)","Elapsed (ms)")],v.trace.map((x,i)=>[[l("الاكتشاف","Discovery"),l("السوق","Market"),l("الحوكمة","Governance"),l("البناء","Builder"),l("التحقق","Verification")][i],status(x.status),x.elapsed_ms]))}${v.checks?`<p class="note">${Object.values(v.checks.tests).filter(Boolean).length}/4 ${l("فحوص: التغطية، القيم، عدم التكرار، وإسناد المصدر","checks: coverage, measurement bounds, uniqueness, attribution")}</p>`:""}</article></div>
-    ${product?`<form id="pilot-form" class="block section-gap"><h2>${l("قيّم التجربة الفعلية","Measure a real pilot")}</h2><p class="muted">${l("بعد التجربة على نفس المهمة، أدخل الوقت وعدد الادعاءات التي قدرت ترجعها لمصدرها. الرقم لا يُحفظ بعد إغلاق الصفحة.","After the same task, enter measured timings and the number of claims you could trace. Measurements are not retained after closing the page.")}</p><div class="formgrid">${[["manual",l("الزمن اليدوي (دقائق)","Manual time (minutes)"),.1,.1],["prototype",l("زمن النموذج (دقائق)","Prototype time (minutes)"),.1,.1],["claims",l("الادعاءات الرقمية (عدد)","Quantitative claims (count)"),1,1],["traceable",l("الموثّق منها (عدد)","Traceable claims (count)"),0,1]].map(([k,t,m,s])=>field(t,`<input type="number" name="${k}" min="${m}" step="${s}" required>`)).join("")}</div>${g.button(l("احسب نتائج التجربة","Calculate pilot results"),"ghost")}<p id="pilot-result" role="status"></p></form>`:""}`;
+    <article class="block"><h2>${l("سجل الوكلاء والفحص","Agent and verification trace")}</h2>${gridTable([l("المرحلة","Stage"),l("الحالة","Status"),l("الوقت (ms)","Elapsed (ms)")],v.trace.map(x=>[stages[x.stage],retryStatus[x.status]||status(x.status),x.elapsed_ms]))}${v.checks?`<p class="note">${Object.values(v.checks.tests).filter(Boolean).length}/${Object.keys(v.checks.tests).length} ${l("فحوص تقنية ناجحة","technical checks passed")}</p>`:""}</article></div>
+    ${product&&!demo?`<form id="pilot-form" class="block section-gap"><h2>${l("قيّم التجربة الفعلية","Measure a real pilot")}</h2><p class="muted">${l("بعد التجربة على نفس المهمة، أدخل الوقت وعدد الادعاءات التي قدرت ترجعها لمصدرها. الرقم لا يُحفظ بعد إغلاق الصفحة.","After the same task, enter measured timings and the number of claims you could trace. Measurements are not retained after closing the page.")}</p><div class="formgrid">${[["manual",l("الزمن اليدوي (دقائق)","Manual time (minutes)"),.1,.1],["prototype",l("زمن النموذج (دقائق)","Prototype time (minutes)"),.1,.1],["claims",l("الادعاءات الرقمية (عدد)","Quantitative claims (count)"),1,1],["traceable",l("الموثّق منها (عدد)","Traceable claims (count)"),0,1]].map(([k,t,m,s])=>field(t,`<input type="number" name="${k}" min="${m}" step="${s}" required>`)).join("")}</div>${g.button(l("احسب نتائج التجربة","Calculate pilot results"),"ghost")}<p id="pilot-result" role="status"></p></form>`:""}`;
     function chart(){
       const target=$("#factory-chart");if(!target)return;
       const y=$("#factory-year")?.value, rows=y?product.rows.filter(x=>String(x.year)===y):product.rows;
@@ -160,7 +176,7 @@ export function connect(g) {
       const result=await api("factory",{scope,scenario,signals:mem.signals,...(regional?{regional_csv:f.get("regional_csv").replace(/^\uFEFF/,""),source_id:f.get("source_id"),rights:f.get("rights"),permission_confirmed:f.has("permission")}:{})});
       if(revision!==mem.revision)return;
       mem.result=result;
-      mem.feedback=result.factory.product?"success":"blocked";
+      mem.feedback=result.factory.product?"success":result.factory.decision==="blocked"?"blocked":"needs_evidence";
     }catch(err){
       if(revision!==mem.revision)return;
       mem.feedback=/^Choose a valid aggregate CSV/.test(err.message)?"invalid_csv":"error";

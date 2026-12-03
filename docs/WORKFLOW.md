@@ -9,19 +9,29 @@ flowchart TD
   E -- No --> HOLD["Stop: no prototype built"]
   E -- Yes --> F["Build benchmark and business scenario"]
   F --> G{"Technical verification passes?"}
-  G -- No --> FIX["Review format, coverage, and source"]
+  G -- "Incomplete regional years" --> REFLECT{"Review: a common year and no prior retry?"}
+  REFLECT -- Yes --> R["Remove incomplete years; record reason"]
+  R --> F
+  REFLECT -- No --> FIX["Hold: request comparable data"]
+  G -- "Other checks fail" --> FIX
   G -- Yes --> H["Testable prototype; demand not validated"]
-  H --> I["Pilot worksheet: task time and source traceability"]
+  H --> I["Pilot worksheet: real-data runs only"]
   H --> J["Offline HTML for the bundled public benchmark only"]
 ```
 
-## One-minute demo
+## 90-second demo
 
-1. Open **Factory** and select the **National benchmark**.
-2. Click **Try the national prototype**. The 2024 national indicator is **44.07 fixed broadband subscriptions per 100 people**, from ITU via World Bank WDI. It is a national aggregate, not a household count or a regional measurement.
-3. Start with the decision summary: what the model established, what remains unproven, and what to test next. Then show the agent trace and market status. With no direct evidence, demand remains unvalidated. A reported budget or pilot signal flags the case for human review; it does not prove demand.
-4. Download the national HTML prototype to show it offline. The illustrative economics section is collapsed by default and does not report actual revenue.
-5. After a real side-by-side pilot, record manual and prototype times for the same task and the proportion of quantitative claims traced to a source. The worksheet defines the measurement; it is not evidence that a field trial took place.
+| Time | What to do | What it proves |
+|---|---|---|
+| 0–30 s | Open **Factory** and select **National benchmark → Try the national prototype**. Start at the decision card. | In 2024, the published ITU/WDI national indicator was **44.07 fixed broadband subscriptions per 100 people**. This supports a limited usability trial, not a regional choice, evidence of demand, or approval to launch. |
+| 30–65 s | Switch to **Traffic walkthrough · synthetic data**, run it, and show the correction note and trace. | The candidate rows start with Riyadh and Makkah in 2025 and Eastern in 2024. Review excludes the unmatched 2024 row, rebuilds once, and verifies the 2025 pair. The decision remains **Needs evidence**. |
+| 65–90 s | Choose **Regional benchmark · authorized data** and run without the rights declaration. | The decision is **Blocked**. The trace ends at Governance; there is no chart or export. |
+
+The traffic walkthrough poses one question: **where could we test a digital traffic service?** An actual answer would require a service owner, authorized regional service-channel totals, and a comparable connectivity measure. No agency provided the synthetic data. To evaluate actual usefulness later, compare task time and traceability with one real team doing the same task manually.
+
+## Review and correction
+
+Verification checks whether each regional year contains at least two distinct regions. After governance approval and strict CSV validation, missing comparison coverage can trigger a single deterministic review. If at least one comparable year exists, review removes only incomplete years, records what it dropped, and asks the builder to run once more. It never alters values or infers missing data. If no year is comparable, the decision card requests more evidence and withholds the chart. Neither malformed inputs nor governance rejections are retried.
 
 ## Regional comparison
 
