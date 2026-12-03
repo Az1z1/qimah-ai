@@ -1,18 +1,20 @@
 <p align="center"><img src="assets/QIMAH-Logo.png" width="86" alt="QIMAH palm logo"></p>
 
-# قيمة | QIMAH AI
+# QIMAH AI
 
-**من بيانات متاحة إلى منتج قابل للتجربة.** مصنع محلي لمنتجات البيانات، يبدأ بمرصد الجاهزية الرقمية لمكاتب البيانات وفرق الخدمات الحكومية.
+**Turn available data into a product you can test.** QIMAH is a local data product factory. Its first prototype benchmarks digital readiness for teams planning public services.
 
-## فكرة المشروع | Overview
+## Project overview
 
-البيانات المنشورة لا تخبر مكتب البيانات وحدها أي فكرة تستحق الاستثمار. «قيمة» يأخذ فرصة محددة من **استكشاف البيانات → أدلة السوق → الحوكمة → نموذج أولي → تحقق وتجربة**. نبدأ بمؤشرات ITU عبر البنك الدولي، ونتيح مقارنة المناطق عند توفر بيانات مجمعة مصرح باستخدامها. الهدف اختبار منتج، مو الاكتفاء بتقرير فرص.
+Access to data is not the same as knowing what to build with it. QIMAH takes a proposed product through five stages: **discovery → market evidence → governance → prototype → verification**. The first use case asks whether a digital-readiness benchmark helps a team choose where to pilot a digital service. The national prototype uses published ITU indicators distributed by the World Bank. Regional comparisons require comparable aggregate data that the user is authorized to use.
 
-### الفرصة مع سدايا
+- **Government teams** can use the benchmark to screen a potential pilot and see which evidence is missing before making a decision.
+- **Private-sector teams** could use data they are authorized to access to test a service or solution for a defined customer.
+- **SDAIA relevance:** the published [Data Monetization track](https://dgp.sdaia.gov.sa/wps/portal/pdp/services/dataregulatorysandbox/) focuses on assessing economic value, prioritizing use cases, and testing data-driven products and revenue models. QIMAH could give teams a common process and evidence trail for those tests. It does not assume SDAIA holds all relevant datasets or that any dataset is available to companies, and it does not claim SDAIA demand, endorsement, eligibility, funding, or acceptance.
 
-[مسار تحقيق الإيرادات من البيانات](https://dgp.sdaia.gov.sa/wps/portal/pdp/services/dataregulatorysandbox/) يستهدف تقييم القيمة الاقتصادية وتحديد الأولويات واختبار النماذج القائمة على البيانات. هذا توافق في الهدف، وليس إثبات طلب على «قيمة» أو اعتمادًا أو قبولًا أو وعدًا بتمويل. فنختبر فرضية واحدة: **هل يساعد مرصد الجاهزية الرقمية فريقًا حكوميًا على اختيار قناة خدمة واعدة، بسرعة أعلى وبأدلة أسهل في التتبع؟** الدخل المفترض من ترخيص برنامج التحليل والدعم، لا بيع البيانات الخام. لا أرقام إيراد محققة.
+A possible business model is licensing the analytics software and support, not reselling raw data. The calculator uses user-supplied assumptions; it is not a revenue forecast or evidence of willingness to pay.
 
-## المعمارية | Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -21,59 +23,66 @@ flowchart LR
   EVIDENCE["Anonymized evidence references and business assumptions"] --> API
   API --> GRAPH["Five-stage LangGraph factory"]
   GRAPH --> PRODUCT["Benchmark prototype and technical checks"]
-  PRODUCT --> TRIAL["Measured pilot worksheet"]
+  PRODUCT --> TRIAL["Pilot measurement worksheet"]
   PRODUCT --> HTML["Offline HTML: public benchmark only"]
-  API --> CONTEXT["Separate source explorer and decision brief"]
+  API --> CONTEXT["Separate source explorer and evidence brief"]
 ```
 
-## الوكلاء | Agent roles
+## Agents and their roles
 
-| الوكيل | مسؤوليته |
+| Agent | Responsibility |
 |---|---|
-| Discovery | يحدد فرصة الجاهزية الرقمية ونطاق المنتج والفريق المستفيد. |
-| Market Research | يصنف المراجع التنظيمية والسياق القطاعي، ويحصر أدلة المستخدم حسب النوع. لا يعتبرها تحققًا مستقلًا ولا يتواصل مع أي جهة. |
-| Governance | يتحقق من وجود معرّف المصدر وتصريح الاستخدام المحلي قبل بناء المقارنة الإقليمية. |
-| Product Builder | ينتج مرصدًا عامًا أو مقارنة إقليمية حسب السنة، ويحسب سيناريو نموذج العمل. |
-| Verification | يفحص التغطية والقيم والتكرار وإسناد المصدر؛ يبقي الطلب والإذن بالنشر غير مؤكدين. |
+| Discovery | Defines the digital-readiness use case, data scope, and intended users. |
+| Market Research | Separates published context from user-reported evidence. Does not contact buyers or independently verify demand. |
+| Governance | Requires source attribution and a local-use rights declaration before building a regional comparison. |
+| Product Builder | Generates a national benchmark or a same-year regional comparison and calculates an illustrative business scenario. |
+| Verification | Checks coverage, value ranges, duplicates, and attribution. Keeps market validation and release approval separate. |
 
-**لماذا وكلاء؟** فصل القرار السوقي وحقوق البيانات عن تنفيذ النموذج يمنع تحويل أي بيانات متاحة تلقائيًا إلى ادعاء طلب أو موافقة. **نمط الاستدلال:** Plan-and-Execute عبر LangGraph، بخطوات متخصصة محددة وقرار حوكمة مشروط. المصنع قابل للتكرار بدون نموذج لغوي، مع مراجعة Groq أو Ollama اختيارية ومنفصلة في مختبر الفرص.
+QIMAH uses a **Plan-and-Execute** pattern: LangGraph runs specialized stages with a conditional governance check before construction. This separation prevents a technically correct prototype from being mistaken for a commercially or legally validated one. The core runs without an LLM; optional Groq or Ollama review is separate.
 
-[مخطط سير العمل وخطوات العرض](docs/WORKFLOW.md) · [المصادر والتراخيص](docs/DATA_SOURCES.md) · [الاختبارات الآلية](https://github.com/Az1z1/qimah-ai/actions)
+[Workflow diagram and demo guide](docs/WORKFLOW.md) · [Data sources and licences](docs/DATA_SOURCES.md) · [Academy submission checklist](docs/SUBMISSION.md)
 
-## الضوابط والمراقبة | Guardrails & monitoring
+## Technologies, safeguards, and monitoring
 
-- لا يخترع المصنع مقابلات ولا عملاء. المراجع التي يسجلها المستخدم تُصنّف كأدلة مُبلّغ عنها وتحتاج مراجعة بشرية.
-- الإقليمي يقبل نسبًا مجمعة ومناطق معروفة فقط، ويقارن المناطق **داخل السنة نفسها**. يرفض الأعمدة الحرة والتكرار والقيم خارج النطاق. التصريح المدخل إقرار من المستخدم وليس تحققًا قانونيًا. لا يصدر المصنع النتائج الإقليمية.
-- النموذج الوطني القابل للتنزيل يعتمد فقط على بيانات ITU العامة المنسوبة، ولا يضم معرّفات أدلة المستخدم. مدخلات التشغيل لا تُرسل لمزوّد AI. قارئا Firecrawl وCrawl4AI اختياريان خارج المصنع.
-- سجل الوكلاء يعرض نتيجة كل مرحلة والزمن المنقضي. التحقق التقني منفصل عن اختبار الاستخدام والطلب. حاسبة التجربة تقارن زمن المهمة نفسها ونسبة الادعاءات القابلة للتتبع، ولا تحفظ القياسات بعد إغلاق الصفحة.
-- الاختبارات تغطي المسارات الطبيعية، الإدخال المرفوض، فشل المصدر، نص حقن تجريبي يعامل كبيانات، والتوقف عند غياب التصريح.
+- **Stack:** Python 3.13, LangGraph, Starlette/Uvicorn, Pandas, Pydantic, and native HTML/CSS/JavaScript. The interface is available in English and Arabic.
+- **Tools:** CSV/XLSX/JSON analysis in the data library; a scenario calculator; optional Groq/Ollama review and Firecrawl or local Crawl4AI reference reading outside the factory workflow.
+- **Safeguards:** Regional comparisons accept only the defined aggregate schema, reject duplicates and invalid percentages, stop without a rights declaration, and cannot be exported. A declaration is not independent verification of rights. Factory inputs are not sent to AI providers. The public HTML export excludes user evidence identifiers.
+- **Monitoring:** The local trace shows each stage's outcome and elapsed time. The pilot worksheet compares time for the same task and the share of quantitative claims traceable to a source. It does not retain the measurements after the page closes.
+- **Testing:** Covers successful builds, invalid inputs, source failures, attempted instruction injection treated as data, missing permissions, and export boundaries.
 
-## هيكل المشروع | Project structure
+## Project structure
 
 ```text
-qimah-v2/            واجهة HTML/CSS/JS وخادم Starlette
-qimah/factory.py     تنسيق الوكلاء، النموذج والتحقق
-qimah/               أدوات التحليل والجدوى والمصادر
-data/public/         مؤشرات بيانات عامة وملف الإسناد
-docs/                سير العمل، التراخيص والهوية
-tests/               اختبارات المصنع والمسارات الحالية
-.github/             CI على كل push وPull Request
-.githooks/           Test + secret check قبل push محلي
+qimah-v2/           Starlette server and bilingual web interface
+qimah/factory.py    Factory agents, prototype generation, verification
+qimah/              Analysis, feasibility, and source tools
+data/public/        Published snapshots and source manifest
+docs/               Workflow, sources, brand, and Academy checklist
+tests/              Factory and existing application tests
+.github/            GitHub Actions on pushes and pull requests
+.githooks/          Local pre-push tests and secret checks
 ```
 
-## التثبيت والتشغيل | Installation & run
+## Installation and setup
 
-على Windows ثبّت Python 3.13 وافتح PowerShell داخل المستودع:
+On Windows, install Python 3.13, then open PowerShell in the repository:
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r qimah-v2/requirements-v2.txt
+```
+
+No API keys are needed for the main workflow. For optional integrations, copy `.env.example` to a local `.env` and never commit it. Crawl4AI requires a separate `.venv-web` environment with `requirements-web.txt` installed. Keep the server bound to localhost.
+
+## Run the project
+
+```powershell
 .\Run-Qimah-V2.cmd
 ```
 
-افتح `http://127.0.0.1:8502/#factory` واختر **المرصد الوطني → ابنِ النموذج واختبره**. هذه التجربة تعمل بدون مفاتيح. لمقارنة المناطق استخدم مخطط CSV المحدد في [دليل العرض](docs/WORKFLOW.md). للإضافات الاختيارية انسخ `.env.example` إلى `.env` محليًا ولا ترفعه. Crawl4AI يحتاج بيئة منفصلة باسم `.venv-web` وتشغيل `pip install -r requirements-web.txt` داخلها. لا تعرض خادم التطوير لأجهزة أخرى.
+Open `http://127.0.0.1:8502/#factory`. Choose **National benchmark → Build and test prototype**. Download the national HTML prototype or use the [demo guide](docs/WORKFLOW.md) to try a regional comparison.
 
-## التطوير والاختبار | Development
+### Development and checks
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
@@ -81,12 +90,12 @@ git config --local core.hooksPath .githooks
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-فرع جديد، اختبار واجهة المسار المتأثر، اختبار محلي، ثم push وطلب دمج. GitHub يعيد الاختبارات على كل push وطلب دمج؛ راجع النتيجة قبل الدمج.
+Use a feature branch, smoke-test the affected browser flow, run the local tests, then push and open a pull request. [GitHub Actions](https://github.com/Az1z1/qimah-ai/actions) reruns the tests on pushes and pull requests. Review the result before merging.
 
-## التطوير المستقبلي | Next steps
+## Future improvements
 
-- إحضار جداول إقليمية بترخيص واضح، وتوثيق تعريف المؤشر وفترته ومصدره.
-- اختبار الاستخدام مع جهات توافق على التجربة وقياس الأثر مقابل الطريقة اليدوية.
-- بناء أدلة مستقلة على الاستعداد للدفع قبل ادعاء أي طلب مثبت أو توسيع المنتج.
+1. Verify the definitions, coverage, and reuse rights for a regional dataset before including it.
+2. Run a side-by-side pilot with consenting data and service teams.
+3. Collect evidence of buyer demand or willingness to pay before making commercial claims or expanding the product.
 
-[مستودع أكاديمية سدايا](https://github.com/SDAIAAcademy) · «قيمة» مشروع مستقل وليس منتجًا رسميًا للهيئة.
+[SDAIA Academy on GitHub](https://github.com/SDAIAAcademy) · Independent educational project; not an official SDAIA product.

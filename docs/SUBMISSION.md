@@ -1,19 +1,19 @@
-# ملخص تسليم المشروع | QIMAH AI
+# QIMAH AI: Academy submission checklist
 
-**الفكرة:** مصنع محلي لمنتجات البيانات. يحوّل بيانات عامة أو مصرحًا بها إلى نموذج مرصد جاهزية رقمية قابل للتجربة، مصحوبًا بإسناد المصدر وفرضيات الجدوى وفحص تقني.
+**Project:** A local data product factory that turns public or authorized aggregate data into a testable digital-readiness benchmark with attributed sources, a business scenario, and technical checks.
 
-| بند الأكاديمية | أين يظهر؟ |
+| Academy requirement | Where to review it |
 |---|---|
-| المشكلة والمستفيدون وسبب استخدام الوكلاء | [فكرة المشروع](../README.md#فكرة-المشروع--overview) |
-| المعمارية ومسؤوليات الوكلاء | [المعمارية وأدوار الوكلاء](../README.md) |
-| التنسيق ونقطة القرار | [مخطط سير العمل](WORKFLOW.md): تفويض الاستخدام يقرر البناء أو الإيقاف |
-| نمط الاستدلال | Plan-and-Execute عبر خمس مراحل محددة باستخدام LangGraph |
-| الأدوات | محلل بيانات CSV/‏XLSX/‏JSON في مكتبة البيانات، ومحاكي جدوى، وتكاملات اختيارية موضحة في README |
-| الحماية | قبول مدخلات إقليمية مجمّعة بمخطط محدد فقط، وإيقاف البناء دون تصريح، وعزل بيانات المستخدم عن النماذج المستضافة |
-| المراقبة | نتيجة كل مرحلة وزمنها في سجل الوكلاء |
-| الاختبارات | [اختبارات المصنع](../tests/test_factory.py)، [أمن المدخلات وفشل المصدر](../tests/test_data_security.py)، و[GitHub Actions](https://github.com/Az1z1/qimah-ai/actions) |
-| التشغيل والعرض | [README](../README.md) و[تجربة الدقيقة](WORKFLOW.md) |
+| Problem, target users, and why agents are suitable | [Project overview](../README.md#project-overview) and [agent roles](../README.md#agents-and-their-roles) |
+| Agent architecture and division of responsibilities | [Architecture](../README.md#architecture) and [agent roles](../README.md#agents-and-their-roles) |
+| Orchestration and a decision point | [Workflow diagram](WORKFLOW.md): the governance stage decides whether to build |
+| Advanced reasoning pattern | Plan-and-Execute with specialized stages in LangGraph |
+| Tools and AI technologies | [Technology and controls](../README.md#technologies-safeguards-and-monitoring) |
+| Safeguards and monitoring | Strict aggregate input schema, rights gate, local processing, and elapsed time in the agent trace |
+| Normal, invalid, failure, and security cases | [Factory tests](../tests/test_factory.py), [data security tests](../tests/test_data_security.py), and [GitHub Actions](https://github.com/Az1z1/qimah-ai/actions) |
+| Installation, running, roadmap, and Academy link | [Project README](../README.md) |
+| Demo | [One-minute walkthrough](WORKFLOW.md#one-minute-demo) |
 
-**رسالة العرض:** وصلنا إلى نموذج وطني مبني على مؤشرات فعلية واجتاز الفحص التقني، مع إمكانية المقارنة الإقليمية على بيانات مجمّعة مصرح بها. لم تُجر تجربة ميدانية تثبت الطلب التجاري، ولم يصدر إذن تنظيمي أو وعد بالدخل. التجربة التالية تقيس وقت إنجاز المهمة وقابلية تتبع الادعاءات إلى مصادرها.
+**Review statement:** The national prototype uses real published data and passed technical checks. The regional mode requires authorized aggregate input. No field trial has established market demand, and no regulatory approval or revenue is claimed. The next proposed pilot measures time per task and traceability against a manual baseline.
 
-قبل تسليم رابط المستودع الخاص، تأكد أن المراجع المصرح له يستطيع فتحه. لم يرسل النظام نموذج الأكاديمية.
+The repository is private. Verify that authorized reviewers can open it before submitting its link. The application does not submit the Academy form.

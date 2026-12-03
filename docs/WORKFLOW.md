@@ -1,31 +1,31 @@
-# قيمة | من البيانات إلى نموذج قابل للتجربة
+# Factory workflow
 
 ```mermaid
 flowchart TD
-  A["Public or authorized aggregated data"] --> B["Discovery: digital readiness opportunity"]
-  B --> C["Market Research: context vs reported evidence"]
-  C --> D["Governance: source and local-use rights"]
-  D --> E{"Bundled public data or local-use rights confirmed?"}
-  E -- No --> HOLD["Hold: no product built"]
+  A["Public or authorized aggregate data"] --> B["Discovery: digital-readiness use case"]
+  B --> C["Market Research: context vs. reported evidence"]
+  C --> D["Governance: attribution and local-use rights"]
+  D --> E{"Bundled public data or local-use rights declared?"}
+  E -- No --> HOLD["Stop: no prototype built"]
   E -- Yes --> F["Build benchmark and business scenario"]
   F --> G{"Technical verification passes?"}
-  G -- No --> FIX["Review format, coverage and source"]
-  G -- Yes --> H["Testable prototype, not validated demand"]
-  H --> I["Measure manual vs prototype times and source traceability"]
-  H --> J["Offline HTML only for the bundled public data"]
+  G -- No --> FIX["Review format, coverage, and source"]
+  G -- Yes --> H["Testable prototype; demand not validated"]
+  H --> I["Pilot worksheet: task time and source traceability"]
+  H --> J["Offline HTML for the bundled public benchmark only"]
 ```
 
-## عرض عملي في دقيقة
+## One-minute demo
 
-1. افتح تبويب **المصنع** واختر المرصد الوطني.
-2. اضغط **ابنِ النموذج واختبره**. ستشوف مرصد النطاق الثابت السعودي: في 2024 بلغ المؤشر **44.07 اشتراكًا لكل 100 شخص**، وفق ITU عبر البنك الدولي، وليس عدد الأسر ولا قياسًا إقليميًا.
-3. اعرض سجل الوكلاء وحالة السوق. ستبقى «غير مثبت» بدون أدلة؛ إدخال ميزانية أو اهتمام بتجربة يغيّرها إلى «يحتاج مراجعة بشرية» وليس طلبًا مؤكدًا.
-4. نزّل نموذج HTML الوطني لو تبي عرضه بدون إنترنت. وضّح أن الأرقام المالية فرضية للبرنامج والدعم، وليست إيرادًا محققًا.
-5. سجّل وقتًا يدويًا ووقت النموذج ونسبة الادعاءات المرتبطة بمصدر **بعد** اختبار نفس المهمة. هذه طريقة قياس، وليست نتائج تجربة ميدانية حصلت بالفعل.
+1. Open **Factory** and select the **National benchmark**.
+2. Click **Build and test prototype**. The 2024 national indicator is **44.07 fixed broadband subscriptions per 100 people**, from ITU via World Bank WDI. It is a national aggregate, not a household count or a regional measurement.
+3. Show the agent trace and market status. With no direct evidence, demand remains unvalidated. A reported budget or pilot signal flags the case for human review; it does not prove demand.
+4. Download the national HTML prototype to show it offline. The business scenario uses entered assumptions for software and support; it does not report actual revenue.
+5. After a real side-by-side pilot, record manual and prototype times for the same task and the proportion of quantitative claims traced to a source. The worksheet defines the measurement; it is not evidence that a field trial took place.
 
-## مقارنة إقليمية
+## Regional comparison
 
-استخدم مدخلات مجمعة ومتجانسة فقط. الشكل التالي **عينة اختبار مصطنعة**، غير مناسب للاستنتاجات أو تقديمه كدليل سوقي:
+Use aggregate values with the same indicator definition and comparable periods. This CSV is **synthetic test data**, not regional evidence:
 
 ```csv
 region,year,internet_access_pct
@@ -33,8 +33,10 @@ riyadh,2025,95
 makkah,2025,90
 ```
 
-رموز المناطق: riyadh، makkah، madinah، qassim، eastern، asir، tabuk، hail، northern_borders، jazan، najran، al_bahah، al_jawf. أضف معرّف مصدر مجهول الهوية وحدد حالة الحقوق وأقرّ بالاستخدام المحلي. عند إلغاء الإقرار، توقّف الحوكمة البناء. عند اكتماله، يمكن تبديل سنة المقارنة داخل التطبيق فقط. تصدير الإقليمي معطل حتى لا يُفهم أن الإذن المحلي يغطي المشاركة.
+Supported identifiers: `riyadh`, `makkah`, `madinah`, `qassim`, `eastern`, `asir`, `tabuk`, `hail`, `northern_borders`, `jazan`, `najran`, `al_bahah`, and `al_jawf`.
 
-## حالة المنتج
+Enter an anonymous source ID, select the applicable reuse category, and confirm local-use rights. Without that declaration, governance stops the build. With it, compare regions within the same year. Regional results stay in the local application; export is disabled. Never submit personal records or confidential source identifiers.
 
-النسخة الحالية تبني نموذج الجاهزية الرقمية وتختبره تقنيًا، ولا تولّد تطبيقًا حرًا لأي قطاع. التحقق التجاري يحتاج مشاركة فعلية من مكتب بيانات، وتوثيقًا خارج النظام للطلب والحقوق. لا يوجد تقديم آلي لسدايا أو مشاركة أو تواصل أو شراء.
+## What is and is not verified
+
+The factory builds and technically checks the digital-readiness prototype. It is not a general-purpose product generator, a buyer validation system, or an approval mechanism. Commercial validation requires participation from real teams and independent evidence of demand. The application does not contact buyers, share data, or submit anything to SDAIA.
