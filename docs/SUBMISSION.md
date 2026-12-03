@@ -16,4 +16,4 @@
 
 **Review statement:** The national prototype uses real published data and passed technical checks. The regional mode requires authorized aggregate input. No field trial has established market demand, and no regulatory approval or revenue is claimed. The next proposed pilot measures time per task and traceability against a manual baseline.
 
-The repository is private. Verify that authorized reviewers can open it before submitting its link. The application does not submit the Academy form.
+The [GitHub repository](https://github.com/Az1z1/qimah-ai) is public and can be reviewed without signing in. The application does not submit the Academy form.
