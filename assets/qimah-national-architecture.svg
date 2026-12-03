@@ -1,81 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 748" role="img" aria-labelledby="title desc">
-<title id="title">QIMAH AI | Proposed national data architecture</title>
-<desc id="desc">Potential government data sources feed authorized aggregate intake, the QIMAH multi-agent factory, and a proposed decision dashboard for SDAIA or a government data office. Dashed moving markers show direction. The working prototype does not connect to any agency systems.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="835" viewBox="0 0 1120 835" role="img" aria-labelledby="title desc">
+<title id="title">QIMAH AI National Data Value Architecture</title>
+<desc id="desc">Potential agency inputs pass through a permission gate into QIMAH's five verification stages and a proposed dashboard. Governments use the dashboard for piloting decisions. Private actors receive only permitted outputs. No agency systems are connected to the current prototype.</desc>
 <defs>
-  <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
-    <stop offset="0" stop-color="#101A32"/><stop offset="1" stop-color="#20205B"/>
-  </linearGradient>
-  <linearGradient id="factory" x2="1" y2="1" gradientUnits="objectBoundingBox">
-    <stop offset="0" stop-color="#312A8E"/><stop offset="1" stop-color="#244B9D"/>
-  </linearGradient>
+ <linearGradient id="head" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101A32"/><stop offset="1" stop-color="#222663"/></linearGradient>
+ <linearGradient id="factory" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#101A32"/><stop offset="1" stop-color="#202A60"/></linearGradient>
+ <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#A6BAF0" stroke-opacity=".27" stroke-width=".55"/></pattern>
+ <clipPath id="frame"><rect width="1120" height="835" rx="24"/></clipPath>
 </defs>
 <style>
-  .flow-markers { stroke-dasharray: 3 18; stroke-linecap: round; animation: flow 2.2s linear infinite; }
-  .offset { animation-delay: -.8s; }
-  @keyframes flow { to { stroke-dashoffset: -42; } }
-  @media (prefers-reduced-motion: reduce) { .flow-markers { animation: none; } }
+ .motion { stroke-dasharray: 5 21; stroke-linecap: round; animation: route 3.2s linear infinite; }
+ @keyframes route { to { stroke-dashoffset: -52; } }
+ @media (prefers-reduced-motion: reduce) { .motion { animation: none; } }
 </style>
-<rect width="1160" height="748" rx="30" fill="url(#background)"/>
-<g font-family="Segoe UI, Arial, sans-serif">
-  <rect x="48" y="40" width="59" height="59" rx="17" fill="#F1F5FF"/>
-  <g transform="translate(53 45) scale(.76)">
-    <polygon fill="#4F46E5" points="32,5 37.6,14 32,32 26.4,14"/>
-    <polygon fill="#4F46E5" points="7,22.9 19.5,18.4 24.7,22.9 30.2,32"/>
-    <polygon fill="#4F46E5" points="57,22.9 44.5,18.4 39.3,22.9 33.8,32"/>
-    <polygon fill="#101A32" points="29.25,35.4 34.75,35.4 40.2,59 23.8,59"/>
-  </g>
-  <text x="126" y="57" fill="#A3BDFF" font-size="14" font-weight="700" letter-spacing="2.4">QIMAH AI / DATA PRODUCT FACTORY</text>
-  <text x="125" y="96" fill="#FFFFFF" font-size="35" font-weight="700">National data value architecture</text>
-  <rect x="915" y="49" width="197" height="34" rx="17" fill="#272C65" stroke="#5D69AD"/>
-  <text x="1013" y="71" fill="#E1E9FF" font-size="13" text-anchor="middle" font-weight="700" letter-spacing="1.2">PROPOSED DESIGN</text>
-  <text x="48" y="137" fill="#B5C9FF" font-size="13" font-weight="700" letter-spacing="1.3">01 / POTENTIAL INPUTS</text>
-
-  <g fill="none" stroke-width="2" stroke-linejoin="round">
-    <path stroke="#687AB8" d="M218 265V282H580V302 M580 265V302 M942 265V282H580V302 M580 365V394 M580 510V544 M580 611V629H307V643 M580 611V629H853V643"/>
-    <path class="flow-markers" stroke="#77D9FF" stroke-width="3.4" d="M218 265V282H580V302 M580 265V302 M942 265V282H580V302"/>
-    <path class="flow-markers offset" stroke="#77D9FF" stroke-width="3.4" d="M580 365V394 M580 510V544 M580 611V629H307V643 M580 611V629H853V643"/>
-  </g>
-
-  <g fill="#1C2C4D" stroke="#48619B">
-    <rect x="48" y="151" width="340" height="114" rx="16"/>
-    <rect x="410" y="151" width="340" height="114" rx="16"/>
-    <rect x="772" y="151" width="340" height="114" rx="16"/>
-  </g>
-  <g font-size="12" font-weight="700" letter-spacing="1.2" fill="#A8C4FF">
-    <text x="68" y="176">DIGITAL SERVICES AND HEALTH</text>
-    <text x="430" y="176">MOBILITY AND COMMERCE</text>
-    <text x="792" y="176">POPULATION AND CONNECTIVITY</text>
-  </g>
-  <g font-size="17" fill="#F1F5FF">
-    <text x="68" y="206">Digital Government Authority</text>
-    <text x="68" y="232">Ministry of Health</text>
-    <text x="430" y="201">Traffic Department (Moroor)</text>
-    <text x="430" y="224">Ministry of Transport</text>
-    <text x="430" y="247">Ministry of Commerce</text>
-    <text x="792" y="206">GASTAT · population and geography</text>
-    <text x="792" y="232">CST · internet-use context</text>
-  </g>
-  <rect x="48" y="302" width="1064" height="63" rx="15" fill="#203050" stroke="#667ABD"/>
-  <text x="69" y="326" fill="#97BCFF" font-size="12" font-weight="700" letter-spacing="1.2">02 / GOVERNED INTAKE</text>
-  <text x="69" y="349" fill="#F1F5FF" font-size="17">Published or authorized aggregates only</text>
-  <text x="1090" y="345" fill="#C2D3F8" font-size="15" text-anchor="end">Source · permitted use · geography · period</text>
-
-  <rect x="48" y="394" width="1064" height="116" rx="18" fill="url(#factory)" stroke="#9196F0"/>
-  <text x="69" y="428" fill="#A8E5FF" font-size="12" font-weight="700" letter-spacing="1.2">03 / QIMAH MULTI-AGENT FACTORY</text>
-  <text x="69" y="459" fill="#FFFFFF" font-size="24" font-weight="700">Discover and test a data product</text>
-  <text x="69" y="485" fill="#E8EDFF" font-size="16">Discovery   →   Market evidence   →   Governance   →   Prototype   →   Verification</text>
-
-  <rect x="48" y="544" width="1064" height="67" rx="16" fill="#253568" stroke="#7B8DD0"/>
-  <text x="69" y="568" fill="#AFCAFF" font-size="12" font-weight="700" letter-spacing="1.2">04 / PROPOSED DECISION DASHBOARD</text>
-  <text x="69" y="594" fill="#FFFFFF" font-size="20" font-weight="700">SDAIA or the responsible government data office</text>
-  <text x="1090" y="592" fill="#E3EAFF" text-anchor="end" font-size="15">Evidence · feasibility · constraints · pilot results</text>
-
-  <g fill="#1C2C4D" stroke="#516A9F">
-    <rect x="48" y="643" width="518" height="49" rx="13"/>
-    <rect x="594" y="643" width="518" height="49" rx="13"/>
-  </g>
-  <text x="68" y="674" fill="#F1F5FF" font-size="16"><tspan font-weight="700">Government teams:</tspan> prioritize, defer, or pilot</text>
-  <text x="615" y="674" fill="#F1F5FF" font-size="16"><tspan font-weight="700">Private sector:</tspan> approved outputs only</text>
-  <text x="48" y="723" fill="#CAD7FF" font-size="14">LIVE PROTOTYPE:  public ITU / World Bank data or user-supplied authorized aggregates. No agency systems are connected.</text>
+<g clip-path="url(#frame)" font-family="'Segoe UI', 'DejaVu Sans', sans-serif">
+ <rect width="1120" height="835" fill="#F3F6FF"/>
+ <rect width="1120" height="151" fill="url(#head)"/>
+ <rect x="762" width="358" height="151" fill="url(#grid)" opacity=".45"/>
+ <path d="M801 144q90-105 306-125M857 145q67-66 250-95M983 146q36-24 124-36" fill="none" stroke="#829AF3" stroke-opacity=".25"/>
+ <rect x="42" y="38" width="60" height="60" rx="15" fill="#F1F5FF" stroke="none"/>
+ <g transform="translate(47 43) scale(.78)">
+ <polygon fill="#4F46E5" points="32,5 37.6,14 32,32 26.4,14"/><polygon fill="#4F46E5" points="7,22.9 19.5,18.4 24.7,22.9 30.2,32"/><polygon fill="#4F46E5" points="57,22.9 44.5,18.4 39.3,22.9 33.8,32"/><polygon fill="#101A32" points="29.25,35.4 34.75,35.4 40.2,59 23.8,59"/>
+ </g>
+ <text x="124" y="50" fill="#A7C0FF" font-size="12" font-weight="700" letter-spacing="2">QIMAH AI / DATA PRODUCT FACTORY</text>
+ <text x="123" y="83" fill="#FFFFFF" font-size="34" font-weight="700" >National Data Value Architecture</text>
+ <text x="124" y="115" fill="#C7D6F8" font-size="17" font-weight="500" >From permitted data to products that can be tested.</text>
+ <rect x="921" y="38" width="156" height="27" rx="13.5" fill="#364584" stroke="none"/><text x="999" y="56" fill="#E8EEFF" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">PROPOSED DESIGN</text>
+ <text x="42" y="187" fill="#4F46E5" font-size="12" font-weight="700" >01</text><text x="72" y="187" fill="#182344" font-size="18" font-weight="700" >Potential inputs</text>
+ <text x="1078" y="187" fill="#526283" font-size="13" font-weight="500" text-anchor="end">Illustrative participants, not live connections</text>
+ <g fill="none" stroke-linejoin="round">
+ <path d="M209 331V351H560V372 M560 331V372 M911 331V351H560V372 M560 421V441 M560 552V584 M560 654V671H306V691 M560 654V671H814V691" stroke="#8D9CCC" stroke-width="1.8"/>
+ <path d="M209 331V351H560V372 M560 331V372 M911 331V351H560V372 M560 421V441 M560 552V584 M560 654V671H306V691 M560 654V671H814V691" class="motion" stroke="#4F46E5" stroke-width="3"/>
+ </g>
+ <rect x="42" y="207" width="334" height="124" rx="15" fill="#FFFFFF" stroke="#D9E2F7"/><rect x="57" y="221" width="32" height="32" rx="9" fill="#ECEDFF" stroke="none"/><g transform="translate(62 226) scale(.9)" fill="none" stroke="#4F46E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H4z M8 20h8 M12 17v3"/><path d="m8 11 2 2 5-5"/></g><text x="99" y="236" fill="#4F46E5" font-size="11" font-weight="700" letter-spacing="1">DIGITAL SERVICES</text><text x="99" y="256" fill="#182344" font-size="17" font-weight="700" >Service experience</text><text x="59" y="285" fill="#526283" font-size="14" font-weight="500" >Digital Government Authority</text><text x="59" y="307" fill="#526283" font-size="14" font-weight="500" >Ministry of Health</text>
+<rect x="393" y="207" width="334" height="124" rx="15" fill="#FFFFFF" stroke="#D9E2F7"/><rect x="408" y="221" width="32" height="32" rx="9" fill="#ECEDFF" stroke="none"/><g transform="translate(413 226) scale(.9)" fill="none" stroke="#4F46E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h16l-2-6H6zm2 0v3m12-3v3M8 12h.1m7.9 0h.1"/></g><text x="450" y="236" fill="#4F46E5" font-size="11" font-weight="700" letter-spacing="1">MOBILITY &amp; COMMERCE</text><text x="450" y="256" fill="#182344" font-size="17" font-weight="700" >Service operations</text><text x="410" y="285" fill="#526283" font-size="14" font-weight="500" >Traffic Department (Moroor)</text><text x="410" y="307" fill="#526283" font-size="14" font-weight="500" >Ministries of Transport and Commerce</text>
+<rect x="744" y="207" width="334" height="124" rx="15" fill="#FFFFFF" stroke="#D9E2F7"/><rect x="759" y="221" width="32" height="32" rx="9" fill="#ECEDFF" stroke="none"/><g transform="translate(764 226) scale(.9)" fill="none" stroke="#4F46E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15v-3m5 3V8m5 7V5"/></g><text x="801" y="236" fill="#4F46E5" font-size="11" font-weight="700" letter-spacing="1">POPULATION &amp; CONNECTIVITY</text><text x="801" y="256" fill="#182344" font-size="17" font-weight="700" >Regional context</text><text x="761" y="285" fill="#526283" font-size="14" font-weight="500" >General Authority for Statistics</text><text x="761" y="307" fill="#526283" font-size="14" font-weight="500" >CST: internet-use context</text>
+ <rect x="42" y="372" width="1036" height="49" rx="11" fill="#E5EBFF" stroke="#C9D7FA"/>
+ <text x="58" y="402" fill="#4F46E5" font-size="12" font-weight="700" >02</text><text x="88" y="402" fill="#182344" font-size="16" font-weight="700" >Governed intake</text>
+ <text x="1059" y="402" fill="#526283" font-size="13" font-weight="600" text-anchor="end">Published or authorized aggregates  ·  Source  ·  Permitted use  ·  Geography  ·  Period</text>
+ <rect x="42" y="441" width="1036" height="111" rx="15" fill="url(#factory)" stroke="none"/>
+ <text x="58" y="471" fill="#A7C0FF" font-size="12" font-weight="700" >03</text><text x="88" y="471" fill="#FFFFFF" font-size="21" font-weight="700" >QIMAH multi-agent factory</text>
+ <rect x="57" y="488" width="190" height="44" rx="9" fill="#28396F" stroke="#5065A2"/><text x="70" y="515" fill="#A6C8FA" font-size="11" font-weight="700" >01</text><text x="99" y="515" fill="#F1F5FF" font-size="14" font-weight="700" >Discover</text><text x="255" y="515" fill="#9CB3F6" font-size="16" font-weight="700" >›</text><rect x="263" y="488" width="190" height="44" rx="9" fill="#28396F" stroke="#5065A2"/><text x="276" y="515" fill="#A6C8FA" font-size="11" font-weight="700" >02</text><text x="305" y="515" fill="#F1F5FF" font-size="14" font-weight="700" >Assess evidence</text><text x="461" y="515" fill="#9CB3F6" font-size="16" font-weight="700" >›</text><rect x="469" y="488" width="190" height="44" rx="9" fill="#28396F" stroke="#5065A2"/><text x="482" y="515" fill="#A6C8FA" font-size="11" font-weight="700" >03</text><text x="511" y="515" fill="#F1F5FF" font-size="14" font-weight="700" >Governance</text><text x="667" y="515" fill="#9CB3F6" font-size="16" font-weight="700" >›</text><rect x="675" y="488" width="190" height="44" rx="9" fill="#28396F" stroke="#5065A2"/><text x="688" y="515" fill="#A6C8FA" font-size="11" font-weight="700" >04</text><text x="717" y="515" fill="#F1F5FF" font-size="14" font-weight="700" >Build</text><text x="873" y="515" fill="#9CB3F6" font-size="16" font-weight="700" >›</text><rect x="881" y="488" width="190" height="44" rx="9" fill="#28396F" stroke="#5065A2"/><text x="894" y="515" fill="#A6C8FA" font-size="11" font-weight="700" >05</text><text x="923" y="515" fill="#F1F5FF" font-size="14" font-weight="700" >Verify</text>
+ <rect x="42" y="584" width="1036" height="70" rx="15" fill="#FFFFFF" stroke="#C8D6F8"/>
+ <text x="58" y="611" fill="#4F46E5" font-size="12" font-weight="700" >04</text><text x="88" y="611" fill="#182344" font-size="18" font-weight="700" >Decision dashboard</text>
+ <text x="88" y="636" fill="#526283" font-size="14" font-weight="500" >Proposed for SDAIA or the responsible government data office.</text>
+ <text x="1059" y="623" fill="#526283" font-size="14" font-weight="600" text-anchor="end">Opportunities  ·  Feasibility  ·  Constraints  ·  Pilot results</text>
+ <rect x="42" y="691" width="519" height="52" rx="12" fill="#E6ECFF" stroke="#D1DCF8"/>
+ <rect x="580" y="691" width="498" height="52" rx="12" fill="#E6ECFF" stroke="#D1DCF8"/>
+ <text x="59" y="713" fill="#4F46E5" font-size="11" font-weight="700" letter-spacing=".7">PUBLIC SECTOR</text>
+ <text x="59" y="732" fill="#182344" font-size="15" font-weight="600" >Prioritize, defer, or run a pilot.</text>
+ <text x="597" y="713" fill="#4F46E5" font-size="11" font-weight="700" letter-spacing=".7">PRIVATE SECTOR</text>
+ <text x="597" y="732" fill="#182344" font-size="15" font-weight="600" >Use approved outputs for the permitted purpose only.</text>
+ <path d="M42 769H1078" stroke="#CCD9F6"/>
+ <rect x="42" y="785" width="128" height="27" rx="13.5" fill="#DCE7FF" stroke="none"/><text x="106" y="803" fill="#31408F" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">LIVE PROTOTYPE</text>
+ <text x="182" y="803" fill="#526283" font-size="13" font-weight="600" >Public ITU / World Bank and authorized user inputs only. No agency systems are connected.</text>
 </g>
 </svg>
