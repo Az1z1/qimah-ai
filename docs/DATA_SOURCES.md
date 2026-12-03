@@ -1,6 +1,6 @@
 # Data sources and governance references
 
-QIMAH AI is a prototype. The built-in demonstration data is **synthetic** and does not represent official Saudi statistics. Before using any uploaded public dataset, verify its original publisher, date, geographic and time coverage, license, and permitted uses. Do not treat synthetic figures as measured national indicators.
+QIMAH includes two different examples: the national benchmark uses published ITU / World Bank data, and the separate regional teaching example uses **synthetic** data. The teaching example does not represent official Saudi statistics. Before using any uploaded public dataset, verify its original publisher, date, geographic and time coverage, license, and permitted uses. Do not treat synthetic figures as measured national indicators.
 
 Candidate official sources (these links identify portals, not verified datasets or blanket reuse licenses):
 

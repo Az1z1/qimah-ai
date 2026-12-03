@@ -4,7 +4,7 @@
 
 | Academy requirement | Where to review it |
 |---|---|
-| Problem, target users, and why agents are suitable | [Project overview](../README.md#project-overview) and [agent roles](../README.md#agents-and-their-roles) |
+| Problem, target users, and why agents are suitable | [Problem statement](../README.md#problem-statement), [intended users](../README.md#intended-users), and [agent roles](../README.md#agents-and-their-roles) |
 | Agent architecture and division of responsibilities | [Architecture](../README.md#architecture) and [agent roles](../README.md#agents-and-their-roles) |
 | Orchestration and a decision point | [Workflow diagram](WORKFLOW.md): the governance stage decides whether to build |
 | Advanced reasoning pattern | Plan-and-Execute with specialized stages in LangGraph |

@@ -6,7 +6,19 @@
 
 ## Project overview
 
-Access to data is not the same as knowing what to build with it. QIMAH takes a proposed product through five stages: **discovery → market evidence → governance → prototype → verification**. The first use case asks whether a digital-readiness benchmark helps a team choose where to pilot a digital service. The national prototype uses published ITU indicators distributed by the World Bank. Regional comparisons require comparable aggregate data that the user is authorized to use.
+QIMAH takes a proposed data product through five stages: **discovery → market evidence → governance → prototype → verification**.
+
+### Problem Statement
+
+A government team may have access to several datasets and still face a practical question: **Which data product is worth piloting, and what evidence would justify that decision?** To answer it, the team needs to establish what the datasets can support, what their reuse terms allow, and what still needs to be tested with intended users. Without that groundwork, it is difficult to tell which ideas are ready for a pilot and which need more evidence.
+
+QIMAH gives data offices and digital-service teams a repeatable way to make that call, starting with a prototype that helps them evaluate where to pilot a digital service.
+
+### What works today
+
+The national prototype compares fixed broadband subscriptions over time using published ITU data distributed by the World Bank. It does **not** rank regions from national totals. The optional regional view compares regions within a shared year only when the user supplies authorized aggregate data. QIMAH does not independently verify a user's permission or whether the definitions match across sources.
+
+### Intended users
 
 - **Government teams** can use the benchmark to screen a potential pilot and see which evidence is missing before making a decision.
 - **Private-sector teams** could use data they are authorized to access to test a service or solution for a defined customer.
@@ -30,7 +42,7 @@ flowchart LR
 
 ### Proposed national architecture
 
-This is a **target design**, not a description of live integrations. The diagram above describes the working prototype. The agency names below identify possible participants or reference sources; none is a confirmed data provider or partner.
+This is a **proposed design**. The diagram above shows the application that runs today. The diagram below shows a possible future setup in which agencies share approved data and a government data office reviews results. No agency is connected or confirmed as a partner.
 
 ![Proposed QIMAH architecture: potential agencies feed governed intake, agent analysis, and a decision dashboard.](assets/qimah-national-architecture.svg)
 
@@ -71,7 +83,7 @@ flowchart TB
 | General Authority for Statistics (GASTAT) | Published or permitted population denominators and geographic definitions to check comparability. [GASTAT](https://www.stats.gov.sa/en) |
 | Communications, Space and Technology Commission (CST) | Published internet-use context; reuse rights must be verified for any extract. [Saudi Internet dashboard](https://www.cst.gov.sa/en/knowledge-center/reports/saudi-internet-25-dashboard) |
 
-**Example pilot:** An authorized team could evaluate a digital traffic service using regional service-channel totals from Moroor, digital-service criteria from DGA, and comparable regional population and connectivity context. QIMAH would flag mismatched periods, definitions, or missing permissions instead of producing an unsupported recommendation. SDAIA is a potential review audience, not an assumed owner of all the inputs. Any future exchange would use approved channels and the applicable [data-sharing policy](https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/DataSharingPolicy1). The current working prototype still uses public ITU/World Bank data or user-supplied authorized aggregates, with no agency systems connected.
+**Example pilot:** An authorized team could evaluate a digital traffic service using regional service-channel totals from Moroor, digital-service criteria from DGA, and comparable regional population and connectivity context. In this proposed pilot, the team would first check that periods and definitions match and that each source permits the intended use. Those checks must happen before drawing a conclusion. SDAIA is a potential review audience, not an assumed owner of all the inputs. Any future exchange would use approved channels and the applicable [data-sharing policy](https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/DataSharingPolicy1). The current working prototype still uses public ITU/World Bank data or user-supplied authorized aggregates, with no agency systems connected.
 
 ## Agents and their roles
 
@@ -79,9 +91,9 @@ flowchart TB
 |---|---|
 | Discovery | Defines the digital-readiness use case, data scope, and intended users. |
 | Market Research | Separates published context from user-reported evidence. Does not contact buyers or independently verify demand. |
-| Governance | Requires source attribution and a local-use rights declaration before building a regional comparison. |
+| Governance | Requires a source identifier and a user declaration of local-use rights before building a regional comparison. |
 | Product Builder | Generates a national benchmark or a same-year regional comparison and calculates an illustrative business scenario. |
-| Verification | Checks coverage, value ranges, duplicates, and attribution. Keeps market validation and release approval separate. |
+| Verification | Checks coverage, value ranges, duplicates, and whether a source identifier is present. Keeps market validation and release approval separate. |
 
 QIMAH uses a **Plan-and-Execute** pattern: LangGraph runs specialized stages with a conditional governance check before construction. This separation prevents a technically correct prototype from being mistaken for a commercially or legally validated one. The core runs without an LLM; optional Groq or Ollama review is separate.
 
