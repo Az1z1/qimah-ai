@@ -32,6 +32,11 @@ flowchart LR
 
 This is a **target design**, not a description of live integrations. The diagram above describes the working prototype. The agency names below identify possible participants or reference sources; none is a confirmed data provider or partner.
 
+![Proposed QIMAH architecture: potential agencies feed governed intake, agent analysis, and a decision dashboard.](assets/qimah-national-architecture.svg)
+
+<details>
+<summary>Text diagram</summary>
+
 ```mermaid
 flowchart TB
   subgraph Sources["Potential government and public-data inputs"]
@@ -53,6 +58,8 @@ flowchart TB
   classDef primary fill:#dcdafe,stroke:#4338ca,color:#172256
   class F,D primary
 ```
+
+</details>
 
 | Potential participant | Example contribution to evaluate |
 |---|---|
