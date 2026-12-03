@@ -28,6 +28,44 @@ flowchart LR
   API --> CONTEXT["Separate source explorer and evidence brief"]
 ```
 
+### Proposed national architecture
+
+This is a **target design**, not a description of live integrations. The diagram above describes the working prototype. The agency names below identify possible participants or reference sources; none is a confirmed data provider or partner.
+
+```mermaid
+flowchart TB
+  subgraph Sources["Potential government and public-data inputs"]
+    direction LR
+    A["Service delivery<br/>Digital Government Authority (DGA)<br/>Ministry of Health"]
+    B["Mobility and commerce<br/>General Department of Traffic (Moroor)<br/>Ministry of Transport and Logistic Services<br/>Ministry of Commerce"]
+    C["Population and connectivity<br/>General Authority for Statistics (GASTAT)<br/>Communications, Space and Technology Commission (CST)"]
+  end
+  A --> R["Published or explicitly authorized aggregates<br/>Source, allowed purpose, geography and period"]
+  B --> R
+  C --> R
+  R --> F["QIMAH multi-agent factory<br/>Discover, assess evidence, check rights, build and verify"]
+  F --> E["Evidence and gaps<br/>Opportunity, feasibility and constraints"]
+  F --> P["Prototype and pilot results<br/>Technical checks and measured outcomes"]
+  E --> D["Proposed decision dashboard<br/>SDAIA or the responsible government data office"]
+  P --> D
+  D --> G["Government teams: prioritize, defer or run a pilot"]
+  D -. "If permitted for the intended use" .-> H["Private sector: approved outputs only"]
+  classDef primary fill:#dcdafe,stroke:#4338ca,color:#172256
+  class F,D primary
+```
+
+| Potential participant | Example contribution to evaluate |
+|---|---|
+| Digital Government Authority (DGA) | Reference measures for digital-service experience and maturity, such as its [Digital Experience Maturity Index](https://dga.gov.sa/sites/default/files/2025-09/Digital%20Experience%20Maturity%20Index%20for%20Government%20Services%20%282025%29-V1.0.pdf). |
+| General Department of Traffic (Moroor) | A candidate pilot owner or contributor of authorized service-level aggregates, such as volumes by service channel. No driver, plate, or individual violation records. [Traffic department](https://legacy.moi.gov.sa/wps/portal/Home/sectors/publicsecurity/traffic) |
+| Ministry of Transport and Logistic Services | Authorized service-area or network coverage aggregates for mobility planning. |
+| Ministry of Health | Authorized service-access aggregates, with no patient-level records. |
+| Ministry of Commerce | Authorized aggregate business-service activity for prioritizing services. |
+| General Authority for Statistics (GASTAT) | Published or permitted population denominators and geographic definitions to check comparability. [GASTAT](https://www.stats.gov.sa/en) |
+| Communications, Space and Technology Commission (CST) | Published internet-use context; reuse rights must be verified for any extract. [Saudi Internet dashboard](https://www.cst.gov.sa/en/knowledge-center/reports/saudi-internet-25-dashboard) |
+
+**Example pilot:** An authorized team could evaluate a digital traffic service using regional service-channel totals from Moroor, digital-service criteria from DGA, and comparable regional population and connectivity context. QIMAH would flag mismatched periods, definitions, or missing permissions instead of producing an unsupported recommendation. SDAIA is a potential review audience, not an assumed owner of all the inputs. Any future exchange would use approved channels and the applicable [data-sharing policy](https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/DataSharingPolicy1). The current working prototype still uses public ITU/World Bank data or user-supplied authorized aggregates, with no agency systems connected.
+
 ## Agents and their roles
 
 | Agent | Responsibility |
