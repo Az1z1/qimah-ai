@@ -29,3 +29,8 @@
 @media(max-width:730px){.factory-steps{gap:4px}.factory-steps li{padding:7px 5px;gap:4px;font-size:.75rem}.factory-decision{grid-template-columns:1fr}.factory-command{gap:8px}.factory-command #factory-build{min-height:44px}.factory-options{padding-block:14px}}
 @media(min-width:731px){.factory-decision{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #traffic-context p{margin:.35rem 0 0}
+#regional-fields .note code{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:730px){
+  #factory-output .tablebox table{min-width:0;table-layout:fixed}
+  #factory-output .tablebox :is(th,td){overflow-wrap:anywhere}
+}

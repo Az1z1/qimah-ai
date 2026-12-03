@@ -6,7 +6,7 @@
 |---|---|
 | Problem, target users, and why agents are suitable | [Problem statement](../README.md#problem-statement), [intended users](../README.md#intended-users), and [agent roles](../README.md#agents-and-their-roles) |
 | Agent architecture and division of responsibilities | [Architecture](../README.md#architecture) and [agent roles](../README.md#agents-and-their-roles) |
-| Orchestration and a decision point | [Workflow diagram](WORKFLOW.md): the governance stage decides whether to build |
+| Orchestration and a decision point | [Workflow diagram](WORKFLOW.md): governance checks permission; the metadata agent checks declared comparability before construction |
 | Advanced reasoning pattern | [Reflection / Self-Critique](WORKFLOW.md#review-and-correction): one conditional rebuild, or stop and request data |
 | Tools and AI technologies | [Technology Stack](../README.md#technology-stack) |
 | Safeguards and monitoring | Strict aggregate input schema, rights gate, local processing, and elapsed time in the agent trace |

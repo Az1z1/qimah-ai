@@ -6,7 +6,7 @@
 
 ## Project overview
 
-QIMAH takes a proposed data product through five stages: **discovery → market evidence → governance → prototype → verification**.
+QIMAH takes a proposed data product through six stages: **discovery → market evidence → governance → metadata → prototype → verification**.
 
 ### Problem Statement
 
@@ -16,7 +16,7 @@ QIMAH gives data offices and digital-service teams a repeatable way to make that
 
 ### What works today
 
-The national prototype compares fixed broadband subscriptions over time using published ITU data distributed by the World Bank. It does **not** rank regions from national totals. The optional regional view compares regions within a shared year only when the user supplies authorized aggregate data. A separate synthetic traffic walkthrough demonstrates the review and correction loop without claiming a real pilot recommendation. QIMAH does not independently verify a user's permission or whether the definitions match across sources.
+The national prototype compares fixed broadband subscriptions over time using published ITU data distributed by the World Bank. It does **not** rank regions from national totals. The optional regional view compares regions within a shared year only when the user supplies authorized aggregates and compatible source metadata. A separate synthetic traffic walkthrough demonstrates the review and correction loop without claiming a real pilot recommendation. QIMAH compares declared definitions; it does not independently verify permission, declarations, or measurement methodology.
 
 ### Intended users
 
@@ -92,6 +92,7 @@ flowchart TB
 | Discovery | Defines the digital-readiness use case, data scope, and intended users. |
 | Market Research | Separates published context from user-reported evidence. Does not contact buyers or independently verify demand. |
 | Governance | Requires a source identifier and a user declaration of local-use rights before building a regional comparison. |
+| Metadata | Reads the bundled national manifest or region/year source cards. It stops on missing or incompatible definitions before any benchmark is built. |
 | Product Builder | Generates a national benchmark or a same-year regional comparison and calculates an illustrative business scenario. |
 | Verification and review | Checks coverage, ranges, uniqueness, attribution and comparable years. It may send a correction plan back to the builder once. Keeps market validation and release approval separate. |
 
@@ -105,7 +106,7 @@ QIMAH implements **Reflection / Self-Critique** as a bounded, deterministic revi
 |---|---|---|
 | Frontend | Native HTML, CSS, and JavaScript | English/Arabic interface, benchmark charts, and pilot worksheet. |
 | API and local runtime | Python 3.13, Starlette, and Uvicorn | Serve the website and local JSON API. |
-| Agent orchestration | LangGraph | Routes five specialist stages and a bounded review-and-rebuild loop after the governance decision. |
+| Agent orchestration | LangGraph | Routes six specialist stages and a bounded review-and-rebuild loop after the governance decision. |
 | Data and validation | Pandas, Pydantic, and openpyxl | Profile tabular data, validate requests, and read spreadsheets. |
 | Testing and delivery | pytest, Git pre-push hook, and GitHub Actions | Test the committed snapshot before push and run the suite on GitHub. |
 | Optional model review | Groq or local Ollama | Review only the bundled public indicators when explicitly requested. |
