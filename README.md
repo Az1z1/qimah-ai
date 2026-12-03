@@ -149,7 +149,7 @@ No API keys are needed for the main workflow. For optional integrations, copy `.
 .\Run-Qimah-V2.cmd
 ```
 
-Open `http://127.0.0.1:8502/#factory`. Choose **National benchmark → Build and test prototype**. Download the national HTML prototype or use the [demo guide](docs/WORKFLOW.md) to try a regional comparison.
+Open `http://127.0.0.1:8502/#factory`. Choose **National benchmark → Try the national prototype**. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or use the [demo guide](docs/WORKFLOW.md) to try a regional comparison.
 
 ### Development and checks
 

@@ -18,9 +18,9 @@ flowchart TD
 ## One-minute demo
 
 1. Open **Factory** and select the **National benchmark**.
-2. Click **Build and test prototype**. The 2024 national indicator is **44.07 fixed broadband subscriptions per 100 people**, from ITU via World Bank WDI. It is a national aggregate, not a household count or a regional measurement.
-3. Show the agent trace and market status. With no direct evidence, demand remains unvalidated. A reported budget or pilot signal flags the case for human review; it does not prove demand.
-4. Download the national HTML prototype to show it offline. The business scenario uses entered assumptions for software and support; it does not report actual revenue.
+2. Click **Try the national prototype**. The 2024 national indicator is **44.07 fixed broadband subscriptions per 100 people**, from ITU via World Bank WDI. It is a national aggregate, not a household count or a regional measurement.
+3. Start with the decision summary: what the model established, what remains unproven, and what to test next. Then show the agent trace and market status. With no direct evidence, demand remains unvalidated. A reported budget or pilot signal flags the case for human review; it does not prove demand.
+4. Download the national HTML prototype to show it offline. The illustrative economics section is collapsed by default and does not report actual revenue.
 5. After a real side-by-side pilot, record manual and prototype times for the same task and the proportion of quantitative claims traced to a source. The worksheet defines the measurement; it is not evidence that a field trial took place.
 
 ## Regional comparison

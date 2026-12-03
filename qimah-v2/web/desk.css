@@ -6,15 +6,24 @@
 @media(max-width:760px){:root{--measure:min(100% - 34px,650px)}.bar{flex-wrap:wrap;justify-content:space-between;gap:0;min-height:58px}.brand{order:0;padding-block:10px}.locale{order:1;min-height:36px}.bar nav{order:2;flex:0 0 100%;display:flex;justify-content:flex-start;gap:17px;overflow:auto;scrollbar-width:thin}.bar nav a{padding:11px 0 13px;font-size:.84rem}.hero-grid{grid-template-columns:1fr;min-height:unset;padding:38px 0 43px;gap:27px}.hero h1{font-size:clamp(2.4rem,8.4vw,4rem);max-width:15ch}.hero .copy p{margin-top:13px}.actions{margin-top:14px}.workspace{padding:36px 0 46px}.grid.three{grid-template-columns:1fr}.grid.two,.route-grid{grid-template-columns:1fr}.foot{min-height:70px}.frame-inner{padding:14px 17px}}
 @media(max-width:370px){.formgrid{grid-template-columns:1fr}.frame-inner{padding:13px}.frame-head{padding:12px}.hero .primary,.hero .ghost{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.factory-steps{display:grid;grid-template-columns:repeat(5,1fr);list-style:none;margin:0 0 22px;padding:0;gap:8px}
-.factory-steps li{display:flex;gap:9px;align-items:center;padding:10px 12px;background:#eef0ff;color:#25276a;border:1px solid #e1e3fb;border-radius:12px;font-weight:650}
-.factory-steps b{font-size:.72em;color:#5b51bf}.factory-command{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px}
-.factory-result{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;margin-top:18px}
-.factory-result>div+div{border-inline-start:1px solid #dce0f3;padding-inline-start:22px}
+.factory-steps{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;margin:0 0 16px;padding:0;gap:8px}
+.factory-steps li{display:flex;gap:8px;align-items:center;padding:9px 12px;background:#eef0ff;color:#25276a;border:1px solid #e1e3fb;border-radius:12px;font-weight:650}
+.factory-steps b{font-size:.72em;color:#5b51bf}
+.factory-form{display:grid;gap:14px}.factory-start h2{margin:6px 0 13px}.factory-start>.field{max-width:38rem}
+.factory-command{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}
+.factory-status{margin:10px 0 0;color:#263b6b}.factory-status:empty{display:none}.factory-status.error{color:#983840}
+.factory-options summary,.factory-scenario summary{cursor:pointer;font-weight:700;color:#342c9d}
+.factory-options summary:focus-visible,.factory-scenario summary:focus-visible,#factory-build:focus-visible{outline:3px solid #5144c9;outline-offset:4px}
+.factory-decision{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.factory-decision>div{padding:14px;border:1px solid #dfe2f4;border-radius:12px;background:white}
+.factory-decision dt{font-weight:750;margin-bottom:4px}.factory-decision dd{margin:0;color:#405174}
+.factory-result{margin-top:18px;max-width:54rem}
+.factory-scenario{border-top:1px solid #dce0f3;padding-block-start:13px}
 .factory-signals,.benchmark-list{padding:0;list-style:none;display:grid;gap:6px}
 .factory-signals li{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .benchmark-list li{display:grid;grid-template-columns:minmax(4ch,1fr) minmax(46px,3fr) 8ch;gap:10px;align-items:center}
 .benchmark-list meter{width:100%;height:1rem;accent-color:#5144c9}
+.benchmark-list meter::-webkit-meter-bar{background:#e3e7f8;border:0;border-radius:999px}.benchmark-list meter::-webkit-meter-optimum-value{background:#5144c9;border-radius:999px}.benchmark-list meter::-moz-meter-bar{background:#5144c9;border-radius:999px}
 #factory-output:focus{outline:0}.field textarea{width:100%;resize:vertical;padding:.7rem;border:1px solid #dbe0f2;border-radius:10px;background:#f9faff;color:#18224a;font:inherit}
 [hidden]{display:none!important}
-@media(max-width:730px){.factory-steps{grid-template-columns:repeat(2,1fr)}.factory-result{grid-template-columns:1fr;gap:16px}.factory-result>div+div{border-inline-start:0;border-top:1px solid #dce0f3;padding:16px 0 0}}
+@media(max-width:730px){.factory-steps{gap:4px}.factory-steps li{padding:7px 5px;gap:4px;font-size:.75rem}.factory-decision{grid-template-columns:1fr}.factory-command{gap:8px}.factory-command #factory-build{min-height:44px}.factory-options{padding-block:14px}}
