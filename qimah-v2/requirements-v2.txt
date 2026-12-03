@@ -1,0 +1,8 @@
+starlette==1.10.0
+uvicorn==0.55.0
+langgraph==1.2.25
+pandas==2.3.3
+pydantic==2.13.4
+httpx==0.28.1
+openpyxl==3.1.5
+python-dotenv==1.2.3

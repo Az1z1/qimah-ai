@@ -1,0 +1,3 @@
+-r qimah-v2/requirements-v2.txt
+pytest==9.0.2
+litellm==1.111.1

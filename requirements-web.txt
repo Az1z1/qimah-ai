@@ -1,0 +1,2 @@
+# Optional local text extraction; use a separate Python environment.
+crawl4ai==0.9.6

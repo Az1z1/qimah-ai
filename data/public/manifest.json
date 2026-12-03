@@ -1,0 +1,50 @@
+[
+  {
+    "filename": "internet_users_pct.csv",
+    "name": "Internet users (% of population)",
+    "publisher": "International Telecommunication Union (ITU), via World Bank WDI",
+    "source_url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=SA",
+    "api_url": "https://api.worldbank.org/v2/country/SAU/indicator/IT.NET.USER.ZS?date=2015%3A2025&format=json&per_page=100",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "retrieved_at": "2026-12-03",
+    "provider_updated_at": "2026-11-11",
+    "years": [
+      2015,
+      2024
+    ],
+    "records": 10
+  },
+  {
+    "filename": "fixed_broadband_per_100.csv",
+    "name": "Fixed broadband subscriptions per 100 people",
+    "publisher": "International Telecommunication Union (ITU), via World Bank WDI",
+    "source_url": "https://data.worldbank.org/indicator/IT.NET.BBND.P2?locations=SA",
+    "api_url": "https://api.worldbank.org/v2/country/SAU/indicator/IT.NET.BBND.P2?date=2015%3A2025&format=json&per_page=100",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "retrieved_at": "2026-12-03",
+    "provider_updated_at": "2026-11-11",
+    "years": [
+      2015,
+      2024
+    ],
+    "records": 10
+  },
+  {
+    "filename": "mobile_subscriptions_per_100.csv",
+    "name": "Mobile subscriptions per 100 people",
+    "publisher": "International Telecommunication Union (ITU), via World Bank WDI",
+    "source_url": "https://data.worldbank.org/indicator/IT.CEL.SETS.P2?locations=SA",
+    "api_url": "https://api.worldbank.org/v2/country/SAU/indicator/IT.CEL.SETS.P2?date=2015%3A2025&format=json&per_page=100",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "retrieved_at": "2026-12-03",
+    "provider_updated_at": "2026-11-11",
+    "years": [
+      2015,
+      2024
+    ],
+    "records": 10
+  }
+]

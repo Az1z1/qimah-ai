@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+if [ -x .venv/Scripts/python.exe ]; then
+  python=.venv/Scripts/python.exe
+elif [ -x .venv/bin/python ]; then
+  python=.venv/bin/python
+else
+  echo "Create .venv and install requirements-test.txt before pushing." >&2
+  exit 1
+fi
+while read -r local_ref local_oid remote_ref remote_oid; do
+  case "$local_ref" in
+    '(delete)') continue ;;
+  esac
+  "$python" scripts/check_snapshot.py "$local_oid"
+done
