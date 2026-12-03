@@ -16,7 +16,7 @@ QIMAH gives data offices and digital-service teams a repeatable way to make that
 
 ### What works today
 
-The national prototype compares fixed broadband subscriptions over time using published ITU data distributed by the World Bank. It does **not** rank regions from national totals. The optional regional view compares regions within a shared year only when the user supplies authorized aggregate data. QIMAH does not independently verify a user's permission or whether the definitions match across sources.
+The national prototype compares fixed broadband subscriptions over time using published ITU data distributed by the World Bank. It does **not** rank regions from national totals. The optional regional view compares regions within a shared year only when the user supplies authorized aggregate data. A separate synthetic traffic walkthrough demonstrates the review and correction loop without claiming a real pilot recommendation. QIMAH does not independently verify a user's permission or whether the definitions match across sources.
 
 ### Intended users
 
@@ -33,7 +33,7 @@ flowchart LR
   UI["Bilingual local workspace"] --> API["Starlette local API"]
   DATA["Bundled ITU/WDI or authorized aggregate CSV"] --> API
   EVIDENCE["Anonymized evidence references and business assumptions"] --> API
-  API --> GRAPH["Five-stage LangGraph factory"]
+  API --> GRAPH["LangGraph factory with bounded review"]
   GRAPH --> PRODUCT["Benchmark prototype and technical checks"]
   PRODUCT --> TRIAL["Pilot measurement worksheet"]
   PRODUCT --> HTML["Offline HTML: public benchmark only"]
@@ -93,9 +93,9 @@ flowchart TB
 | Market Research | Separates published context from user-reported evidence. Does not contact buyers or independently verify demand. |
 | Governance | Requires a source identifier and a user declaration of local-use rights before building a regional comparison. |
 | Product Builder | Generates a national benchmark or a same-year regional comparison and calculates an illustrative business scenario. |
-| Verification | Checks coverage, value ranges, duplicates, and whether a source identifier is present. Keeps market validation and release approval separate. |
+| Verification and review | Checks coverage, ranges, uniqueness, attribution and comparable years. It may send a correction plan back to the builder once. Keeps market validation and release approval separate. |
 
-QIMAH uses a **Plan-and-Execute** pattern: LangGraph runs specialized stages with a conditional governance check before construction. This separation prevents a technically correct prototype from being mistaken for a commercially or legally validated one. The core runs without an LLM; optional Groq or Ollama review is separate.
+QIMAH implements **Reflection / Self-Critique** as a bounded, deterministic review in LangGraph. A draft with incomplete year groups may be rebuilt once using only comparable periods; the reviewer logs why it removed rows and verifies the new output. If no comparison is possible, it stops and requests more data. Governance rejection never enters the review loop. The core runs without an LLM; optional Groq or Ollama review is separate.
 
 [Workflow diagram and demo guide](docs/WORKFLOW.md) · [Data sources and licences](docs/DATA_SOURCES.md) · [Academy submission checklist](docs/SUBMISSION.md)
 
@@ -105,7 +105,7 @@ QIMAH uses a **Plan-and-Execute** pattern: LangGraph runs specialized stages wit
 |---|---|---|
 | Frontend | Native HTML, CSS, and JavaScript | English/Arabic interface, benchmark charts, and pilot worksheet. |
 | API and local runtime | Python 3.13, Starlette, and Uvicorn | Serve the website and local JSON API. |
-| Agent orchestration | LangGraph | Runs the five specialist stages and enforces the governance decision. |
+| Agent orchestration | LangGraph | Routes five specialist stages and a bounded review-and-rebuild loop after the governance decision. |
 | Data and validation | Pandas, Pydantic, and openpyxl | Profile tabular data, validate requests, and read spreadsheets. |
 | Testing and delivery | pytest, Git pre-push hook, and GitHub Actions | Test the committed snapshot before push and run the suite on GitHub. |
 | Optional model review | Groq or local Ollama | Review only the bundled public indicators when explicitly requested. |
@@ -149,7 +149,7 @@ No API keys are needed for the main workflow. For optional integrations, copy `.
 .\Run-Qimah-V2.cmd
 ```
 
-Open `http://127.0.0.1:8502/#factory`. Choose **National benchmark → Try the national prototype**. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or use the [demo guide](docs/WORKFLOW.md) to try a regional comparison.
+Open `http://127.0.0.1:8502/#factory`. Choose **National benchmark → Try the national prototype**. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
 
 ### Development and checks
 
