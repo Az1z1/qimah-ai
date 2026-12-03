@@ -1,31 +1,40 @@
-# سير العمل | QIMAH Workflow
+# قيمة | من البيانات إلى نموذج قابل للتجربة
 
 ```mermaid
 flowchart TD
-  INPUT["Select source: published / synthetic / local file / public URL"] --> C["1. Coordinator: set the plan"]
-  C --> P["2. Data Discovery & Quality: profile tables"]
-  P --> D{"Usable data?"}
-  D -- "No" --> STOP["Stop: insufficient data"]
-  D -- "Yes" --> O["3. Opportunity Discovery"]
-  O --> E["4. Economic Analysis: flag assumptions"]
-  E --> G["5. Governance: screen restrictions"]
-  G --> V["6. Verification"]
-  V --> RETRY{"Zero matching keys and retries available?"}
-  RETRY -- "Yes: reanalyze with weak links removed" --> O
-  RETRY -- "No" --> OUT["Return evidence, limits and governance status"]
-  OUT --> BRIEF["Download decision brief • Arabic or English"]
+  A["Public or authorized aggregated data"] --> B["Discovery: digital readiness opportunity"]
+  B --> C["Market Research: context vs reported evidence"]
+  C --> D["Governance: source and local-use rights"]
+  D --> E{"Bundled public data or local-use rights confirmed?"}
+  E -- No --> HOLD["Hold: no product built"]
+  E -- Yes --> F["Build benchmark and business scenario"]
+  F --> G{"Technical verification passes?"}
+  G -- No --> FIX["Review format, coverage and source"]
+  G -- Yes --> H["Testable prototype, not validated demand"]
+  H --> I["Measure manual vs prototype times and source traceability"]
+  H --> J["Offline HTML only for the bundled public data"]
 ```
 
-## تجربة دقيقة واحدة
+## عرض عملي في دقيقة
 
-1. افتح النسخة الجديدة على `127.0.0.1:8502` واعرض مصدر مؤشرات الاتصال في السعودية وتغطيتها للفترة 2015–2024.
-2. افتح **موجز القرار**. اعرض مؤشر اشتراكات النطاق الثابت وبيّن أن الرقم وطني، فلا يثبت الطلب الإقليمي.
-3. افتح **المحاكي**، وعدّل افتراض التبني وقارن السيناريوهات. هذا حساب مستقل مبني على مدخلاتك، ولا يتحول إلى دليل سوقي.
-4. نزّل **موجز القرار** كملف HTML قابل للفتح بدون إنترنت. راجع فيه المصدر، الفترة، القيود والخطوة التالية.
-5. إذا سُئلت كيف تقيس القيمة، اقترح مقارنة زمن إعداد الموجز بموجز يدوي على نفس البيانات، وقياس نسبة الادعاءات الرقمية القابلة للتتبع إلى مصادرها.
+1. افتح تبويب **المصنع** واختر المرصد الوطني.
+2. اضغط **ابنِ النموذج واختبره**. ستشوف مرصد النطاق الثابت السعودي: في 2024 بلغ المؤشر **44.07 اشتراكًا لكل 100 شخص**، وفق ITU عبر البنك الدولي، وليس عدد الأسر ولا قياسًا إقليميًا.
+3. اعرض سجل الوكلاء وحالة السوق. ستبقى «غير مثبت» بدون أدلة؛ إدخال ميزانية أو اهتمام بتجربة يغيّرها إلى «يحتاج مراجعة بشرية» وليس طلبًا مؤكدًا.
+4. نزّل نموذج HTML الوطني لو تبي عرضه بدون إنترنت. وضّح أن الأرقام المالية فرضية للبرنامج والدعم، وليست إيرادًا محققًا.
+5. سجّل وقتًا يدويًا ووقت النموذج ونسبة الادعاءات المرتبطة بمصدر **بعد** اختبار نفس المهمة. هذه طريقة قياس، وليست نتائج تجربة ميدانية حصلت بالفعل.
 
-## ماذا يحدث عند الفشل؟
+## مقارنة إقليمية
 
-- ملف غير صالح أو مصدر يعيد خطأ: ترجع الواجهة رسالة واضحة وتتيح إعادة الاختيار.
-- جداول بلا مفاتيح متطابقة: يعيد الوكيل التحقق المسار، ولا يدّعي علاقة غير مدعومة.
-- مؤشرات حقوق أو خصوصية: يوضح الموجز أن الاستخدام موقوف أو يحتاج مراجعة بشرية. لا يعتبر التقرير إذنًا أو اعتمادًا.
+استخدم مدخلات مجمعة ومتجانسة فقط. الشكل التالي **عينة اختبار مصطنعة**، غير مناسب للاستنتاجات أو تقديمه كدليل سوقي:
+
+```csv
+region,year,internet_access_pct
+riyadh,2025,95
+makkah,2025,90
+```
+
+رموز المناطق: riyadh، makkah، madinah، qassim، eastern، asir، tabuk، hail، northern_borders، jazan، najran، al_bahah، al_jawf. أضف معرّف مصدر مجهول الهوية وحدد حالة الحقوق وأقرّ بالاستخدام المحلي. عند إلغاء الإقرار، توقّف الحوكمة البناء. عند اكتماله، يمكن تبديل سنة المقارنة داخل التطبيق فقط. تصدير الإقليمي معطل حتى لا يُفهم أن الإذن المحلي يغطي المشاركة.
+
+## حالة المنتج
+
+النسخة الحالية تبني نموذج الجاهزية الرقمية وتختبره تقنيًا، ولا تولّد تطبيقًا حرًا لأي قطاع. التحقق التجاري يحتاج مشاركة فعلية من مكتب بيانات، وتوثيقًا خارج النظام للطلب والحقوق. لا يوجد تقديم آلي لسدايا أو مشاركة أو تواصل أو شراء.

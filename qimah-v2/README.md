@@ -1,3 +1,3 @@
-# QIMAH v2
+# QIMAH Data Product Factory
 
-The Starlette application and bilingual HTML/CSS/JavaScript frontend. See the repository README for setup, tests and optional providers. The app is served on loopback only. The design uses the approved QIMAH palm and was developed with Taste Skill; that skill is not needed to run the app.
+Local bilingual Starlette workspace. The factory turns public or authorized aggregate data into a tested digital-readiness benchmark. It tracks reported buyer evidence, gates local data use, and exports only the bundled public prototype. See the [project README](../README.md) and [workflow](../docs/WORKFLOW.md).
