@@ -239,12 +239,15 @@ table{{width:100%;text-align:start}}th,td{{padding:7px;border-bottom:1px solid #
 meter{{width:100%}}a{{color:#4338ca}}small{{color:#515a7a}}</style>
 <header><small>QIMAH / DATA PRODUCT PROTOTYPE</small><h1>{escape(title)}</h1>
 <p>{choose('نموذج اختُبر تقنيًا. ليس اعتمادًا تنظيميًا ولا إثباتًا للطلب.', 'Technically checked prototype. Not regulatory approval or proof of demand.')}</p></header>
+<section><h2>{choose('مراجعة القرار', 'Decision review')}</h2>
+<p><strong>{choose('ما الذي أثبتناه؟', 'What did we establish?')}</strong> {choose('يوثّق النموذج مؤشرًا وطنيًا منشورًا لاشتراكات النطاق الثابت.', 'The prototype documents a published national fixed broadband indicator.')}</p>
+<p><strong>{choose('ما الذي لم يثبت؟', 'What is unproven?')}</strong> {choose('لا يثبت المؤشر الطلب التجاري أو الجاهزية حسب المنطقة.', 'The indicator does not establish commercial demand or readiness by region.')}</p>
+<p><strong>{choose('الخطوة التالية:', 'Next step:')}</strong> {choose('قارن مع فريق واحد زمن إنجاز المهمة ونسبة الأرقام المرتبطة بمصادرها.', 'With one team, compare task time and the share of figures traceable to a source.')}</p></section>
 <section><h2>{choose('اشتراكات النطاق الثابت لكل 100 شخص', 'Fixed broadband subscriptions per 100 people')}</h2>
 <table aria-label="ITU WDI"><thead><tr><th>{choose('السنة','Year')}</th><th>{choose('القيمة','Value')}</th><th>{choose('المقارنة','Comparison')}</th></tr></thead><tbody>{rows}</tbody></table>
 <p><a href="{WDI}">ITU / World Bank WDI</a> · CC BY 4.0. {choose('إجماليات وطنية، وليست قياسات إقليمية.', 'National aggregates, not regional measurements.')}</p></section>
-<section><h2>{choose('فرضية نموذج العمل', 'Business model hypothesis')}</h2>
+<section><details><summary>{choose('عرض سيناريو الجدوى الافتراضي', 'Show illustrative economics')}</summary>
 <p>{choose('ترخيص البرنامج والدعم، لا بيع البيانات الخام.', 'Licence the software and support, not raw-data resale.')}</p>
 <p>{choose('صافي الفترة المفترض (ر.س.)', 'Illustrative period net (SAR)')}: <bdi>{e['profit']:,.0f}</bdi></p>
-<p>{choose('النتيجة حساب سيناريو من مدخلاتك، وليست توقعًا ماليًا.', 'Scenario computed from inputs; not a financial forecast.')}</p>
-<p>{choose('تجربة مقترحة: قارن زمن إعداد الموجز مع الطريقة اليدوية ونسبة الأرقام القابلة للتتبع.', 'Pilot: compare brief preparation time and the share of figures traceable to source.')}</p></section>
+<p>{choose('الرقم افتراضي، وليس إيرادًا فعليًا أو توقعًا ماليًا.', 'This is an illustrative scenario, not actual revenue or a financial forecast.')}</p></details></section>
 </html>"""

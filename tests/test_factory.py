@@ -39,6 +39,9 @@ def test_national_build_runs_all_agents_and_uses_sourced_real_data(client):
         assert f'dir="{direction}"' in html
         assert "data.worldbank.org" in html and "44.07" in html
         assert "<script" not in html and "ANON-REF" not in html
+        decision = "مراجعة القرار" if lang == "ar" else "Decision review"
+        assert html.index(decision) < html.index("<table") < html.index("<details>")
+        assert "<details open" not in html
 
 
 def test_missing_evidence_not_counted_as_demand(client):

@@ -1,4 +1,4 @@
-import { render as renderFactory, connect as connectFactory } from "./factory.js?v=factory-1";
+import { render as renderFactory, connect as connectFactory } from "./factory.js?v=factory-2";
 
 const $=s=>document.querySelector(s), main=$("#main"), nav=$("#nav");
 const keys=["overview","factory","sources","lab","economics","report","settings"];
