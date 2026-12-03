@@ -7,7 +7,9 @@ flowchart TD
   C --> D["Governance: attribution and local-use rights"]
   D --> E{"Bundled public data or local-use rights declared?"}
   E -- No --> HOLD["Stop: no prototype built"]
-  E -- Yes --> F["Build benchmark and business scenario"]
+  E -- Yes --> M{"Metadata: comparable definitions and attribution?"}
+  M -- No --> HOLD
+  M -- Yes --> F["Build benchmark and business scenario"]
   F --> G{"Technical verification passes?"}
   G -- "Incomplete regional years" --> REFLECT{"Review: a common year and no prior retry?"}
   REFLECT -- Yes --> R["Remove incomplete years; record reason"]
@@ -27,6 +29,8 @@ flowchart TD
 | 30–65 s | Switch to **Traffic walkthrough · synthetic data**, run it, and show the correction note and trace. | The candidate rows start with Riyadh and Makkah in 2025 and Eastern in 2024. Review excludes the unmatched 2024 row, rebuilds once, and verifies the 2025 pair. The decision remains **Needs evidence**. |
 | 65–90 s | Choose **Regional benchmark · authorized data** and run without the rights declaration. | The decision is **Blocked**. The trace ends at Governance; there is no chart or export. |
 
+**Optional metadata demo (15 seconds):** Select **Metric definition mismatch · synthetic example**. Both rows are from 2025, but one describes individuals using the internet and the other describes households with internet access. The trace ends at Metadata with no chart or download.
+
 The traffic walkthrough poses one question: **where could we test a digital traffic service?** An actual answer would require a service owner, authorized regional service-channel totals, and a comparable connectivity measure. No agency provided the synthetic data. To evaluate actual usefulness later, compare task time and traceability with one real team doing the same task manually.
 
 ## Review and correction
@@ -45,8 +49,20 @@ makkah,2025,90
 
 Supported identifiers: `riyadh`, `makkah`, `madinah`, `qassim`, `eastern`, `asir`, `tabuk`, `hail`, `northern_borders`, `jazan`, `najran`, `al_bahah`, and `al_jawf`.
 
-Enter an anonymous source ID, select the applicable reuse category, and confirm local-use rights. Without that declaration, governance stops the build. With it, compare regions within the same year. Regional results stay in the local application; export is disabled. Never submit personal records or confidential source identifiers.
+Enter an anonymous source ID, select the applicable reuse category, and confirm local-use rights. Without that declaration, governance stops the build. After confirming rights, provide a matching source card for every region/year row. If none is missing and the definitions agree, compare regions within the same year. Regional results stay in the local application; export is disabled. Never submit personal records or confidential source identifiers.
 
 ## What is and is not verified
 
 The factory builds and technically checks the digital-readiness prototype. It is not a general-purpose product generator, a buyer validation system, or an approval mechanism. Commercial validation requires participation from real teams and independent evidence of demand. The application does not contact buyers, share data, or submit anything to SDAIA.
+
+## Source metadata CSV
+
+For the synthetic two-row example, enter this in **Source metadata (CSV)**:
+
+~~~csv
+region,year,definition,publisher,source_ref
+riyadh,2025,people_using,Teaching fixture,SIM-RYD
+makkah,2025,people_using,Teaching fixture,SIM-MAK
+~~~
+
+Use **people_using** for the percentage of individuals who use the internet, or **households_connected** for the percentage of households with internet access. Choose one definition for a run. For real data use the actual publisher and a public reference or non-sensitive ID. Each region and year must match a measurement row. Missing, duplicate, unmatched, unsupported, or incompatible cards stop the build. The agent does not fetch sources, independently verify methods, or declare reuse rights. National mode reads the bundled ITU/WDI manifest.

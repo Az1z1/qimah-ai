@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import csv
+import json
+import re
 from datetime import date
 from html import escape
 from io import StringIO
 from math import isfinite
+from pathlib import Path
 from time import perf_counter
 from typing import Literal, TypedDict
 
@@ -31,7 +34,19 @@ SIGNALS = (
 )
 DEMO_SOURCE = "SYNTHETIC-TRAFFIC"
 DEMO_CSV = "region,year,internet_access_pct\nriyadh,2025,95\nmakkah,2025,90\neastern,2024,87"
-STAGES = ("discovery", "market", "governance", "builder", "verification", "reflection")
+STAGES = ("discovery", "market", "governance", "metadata", "builder", "verification", "reflection")
+METADATA_HEADER = ("region", "year", "definition", "publisher", "source_ref")
+DEFINITIONS = {
+    "people_using": ("percent", "people"),
+    "households_connected": ("percent", "households"),
+}
+DEMO_METADATA = (
+    "region,year,definition,publisher,source_ref\n"
+    "riyadh,2025,people_using,QIMAH teaching example,SIM-RYD\n"
+    "makkah,2025,people_using,QIMAH teaching example,SIM-MAK\n"
+    "eastern,2024,people_using,QIMAH teaching example,SIM-EST"
+)
+MANIFEST = Path(__file__).resolve().parents[1] / "data" / "public" / "manifest.json"
 
 
 class Signal(BaseModel):
@@ -59,8 +74,9 @@ class Scenario(BaseModel):
 
 class FactoryInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    scope: Literal["national", "regional", "traffic_demo"] = "national"
+    scope: Literal["national", "regional", "traffic_demo", "metadata_demo"] = "national"
     regional_csv: str = Field("", max_length=12_000)
+    metadata_csv: str = Field("", max_length=24_000)
     permission_confirmed: StrictBool = False
     rights: Literal["unknown", "authorized_internal", "open_licensed"] = "unknown"
     source_id: str = Field("", max_length=32, pattern=r"^(?:[a-zA-Z][a-zA-Z0-9_-]{2,31})?$")
@@ -72,7 +88,7 @@ class FactoryInput(BaseModel):
         if len({x.ref.casefold() for x in self.signals}) != len(self.signals):
             raise ValueError("Duplicate evidence reference")
         if self.scope != "regional" and (
-            self.regional_csv or self.permission_confirmed or self.source_id or self.rights != "unknown"
+            self.regional_csv or self.metadata_csv or self.permission_confirmed or self.source_id or self.rights != "unknown"
         ):
             raise ValueError("Unexpected user-supplied regional inputs in this mode")
         return self
@@ -86,6 +102,7 @@ class State(TypedDict, total=False):
     opportunity: dict
     market: dict
     governance: dict
+    metadata: dict
     product: dict
     checks: dict
     candidates: list[dict]
@@ -125,7 +142,7 @@ def research(state):
 
 def govern(state):
     r = state["request"]
-    demo = r.scope == "traffic_demo"
+    demo = r.scope in {"traffic_demo", "metadata_demo"}
     allowed = demo or r.scope == "national" or bool(
         r.permission_confirmed and r.regional_csv and r.source_id and r.rights != "unknown"
     )
@@ -168,16 +185,90 @@ def comparable_years(rows):
     return {year for year, count in counts.items() if count >= 2}
 
 
-def build(state):
+def read_metadata(text):
+    parsed = csv.reader(StringIO(text), strict=True)
+    if tuple(next(parsed, ())) != METADATA_HEADER:
+        raise ValueError("Invalid metadata header")
+    data = {}
+    for cells in parsed:
+        if len(cells) != len(METADATA_HEADER):
+            raise ValueError("Invalid metadata row")
+        region, period, definition, publisher, source = (cell.strip() for cell in cells)
+        key = (region, int(period))
+        if (
+            region not in REGIONS or not 2015 <= key[1] <= date.today().year
+            or key in data or len(data) >= 160
+            or len(publisher) > 100 or not all(ch.isprintable() for ch in publisher)
+            or (source and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{1,119}", source))
+        ):
+            raise ValueError("Invalid metadata key or attribution")
+        data[key] = (definition, publisher, source)
+    return data
+
+
+def inspect_metadata(state):
+    """Check declared comparability, not the truth of the source declarations."""
     req = state["request"]
-    demo = req.scope == "traffic_demo"
-    if req.scope != "national":
+    candidates = []
+    metadata = {"status": "compatible", "basis": "declared"}
+    if req.scope == "national":
         try:
-            rows = state.get("candidates")
-            if rows is None:
-                rows = regional_rows(DEMO_CSV if demo else req.regional_csv)
+            manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+            card = next(x for x in manifest if x["filename"] == "fixed_broadband_per_100.csv")
+            if (not all(isinstance(card[k], str) and card[k] for k in ("publisher", "source_url", "name"))
+                    or card["source_url"] != WDI):
+                raise ValueError("Incomplete national attribution")
+            years = sorted({x["year"] for x in state["national"]})
+            if not years or [years[0], years[-1]] != card["years"] or len(state["national"]) != card["records"]:
+                raise ValueError("National snapshot differs from manifest")
+            metadata = {"status": "compatible", "basis": "manifest", "metric": "fixed_broadband",
+                        "unit": "per_100", "denominator": "people", "geography": "SA",
+                        "years": years, "publisher": card["publisher"], "source_url": card["source_url"]}
+        except (KeyError, OSError, ValueError, StopIteration, TypeError):
+            metadata = {"status": "missing_metadata", "basis": "manifest"}
+    else:
+        demo = state["governance"]["synthetic"]
+        values = DEMO_CSV if demo else req.regional_csv
+        text = DEMO_METADATA if demo else req.metadata_csv
+        if req.scope == "metadata_demo":
+            values = "\n".join(DEMO_CSV.splitlines()[:3])
+            text = "\n".join(DEMO_METADATA.splitlines()[:3]).replace(
+                "makkah,2025,people_using", "makkah,2025,households_connected")
+        try:
+            candidates = regional_rows(values)
         except (csv.Error, ValueError) as exc:
             raise ValueError("Choose a valid aggregate CSV: region,year,internet_access_pct; include unique rows and percentages from 0 to 100.") from exc
+        metadata["basis"] = "synthetic" if demo else "declared"
+        keys = {(x["label"], x["year"]) for x in candidates}
+        try:
+            cards = read_metadata(text) if text.strip() else {}
+        except (ValueError, csv.Error):
+            metadata["status"] = "invalid_metadata"
+        else:
+            missing = {key for key in keys if key not in cards or not all(cards[key])}
+            metrics = {cards[key][0] for key in keys if key in cards}
+            if not keys or missing:
+                metadata.update(status="missing_metadata", missing_rows=len(missing))
+            elif cards.keys() - keys:
+                metadata["status"] = "invalid_metadata"
+            elif metrics - DEFINITIONS.keys():
+                metadata["status"] = "unsupported_definition"
+            elif len(metrics) != 1:
+                metadata["status"] = "definition_conflict"
+            else:
+                metric = next(iter(metrics))
+                unit, denominator = DEFINITIONS[metric]
+                metadata.update(metric=metric, unit=unit, denominator=denominator,
+                                declared_sources=len({(x[1], x[2]) for x in cards.values()}))
+    return {"metadata": metadata, "candidates": candidates,
+            "trace": timed(state, "metadata", metadata["status"])}
+
+
+def build(state):
+    req = state["request"]
+    demo = state["governance"]["synthetic"]
+    if req.scope != "national":
+        rows = state["candidates"]
         unit = "pct"
     else:
         rows = [{"label": str(x["year"]), "ar": str(x["year"]), "en": str(x["year"]),
@@ -239,12 +330,14 @@ def after_verification(state):
 
 
 graph = StateGraph(State)
-for name, callback in zip(STAGES, (discover, research, govern, build, verify, reflect), strict=True):
+for name, callback in zip(STAGES, (discover, research, govern, inspect_metadata, build, verify, reflect), strict=True):
     graph.add_node(name, callback)
 graph.add_edge(START, "discovery")
 graph.add_edge("discovery", "market")
 graph.add_edge("market", "governance")
-graph.add_conditional_edges("governance", lambda s: "builder" if s["governance"]["allowed_to_build"] else "stop",
+graph.add_conditional_edges("governance", lambda s: "metadata" if s["governance"]["allowed_to_build"] else "stop",
+                            {"metadata": "metadata", "stop": END})
+graph.add_conditional_edges("metadata", lambda s: "builder" if s["metadata"]["status"] == "compatible" else "stop",
                             {"builder": "builder", "stop": END})
 graph.add_edge("builder", "verification")
 graph.add_conditional_edges("verification", after_verification, {"review": "reflection", "stop": END})
@@ -256,7 +349,7 @@ pipeline = graph.compile()
 def run_factory(body, national=None):
     req = FactoryInput.model_validate(body)
     state = pipeline.invoke({"request": req, "national": national or [], "started": perf_counter()})
-    result = {k: state[k] for k in ("opportunity", "market", "governance", "product", "checks", "trace", "review") if k in state}
+    result = {k: state[k] for k in ("opportunity", "market", "governance", "metadata", "product", "checks", "trace", "review") if k in state}
     passed = result.get("checks", {}).get("status") == "technically_checked"
     if not passed:
         result.pop("product", None)
