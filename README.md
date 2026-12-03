@@ -42,10 +42,22 @@ QIMAH uses a **Plan-and-Execute** pattern: LangGraph runs specialized stages wit
 
 [Workflow diagram and demo guide](docs/WORKFLOW.md) · [Data sources and licences](docs/DATA_SOURCES.md) · [Academy submission checklist](docs/SUBMISSION.md)
 
-## Technologies, safeguards, and monitoring
+## Technology Stack
 
-- **Stack:** Python 3.13, LangGraph, Starlette/Uvicorn, Pandas, Pydantic, and native HTML/CSS/JavaScript. The interface is available in English and Arabic.
-- **Tools:** CSV/XLSX/JSON analysis in the data library; a scenario calculator; optional Groq/Ollama review and Firecrawl or local Crawl4AI reference reading outside the factory workflow.
+| Layer | Technology | What it does |
+|---|---|---|
+| Frontend | Native HTML, CSS, and JavaScript | English/Arabic interface, benchmark charts, and pilot worksheet. |
+| API and local runtime | Python 3.13, Starlette, and Uvicorn | Serve the website and local JSON API. |
+| Agent orchestration | LangGraph | Runs the five specialist stages and enforces the governance decision. |
+| Data and validation | Pandas, Pydantic, and openpyxl | Profile tabular data, validate requests, and read spreadsheets. |
+| Testing and delivery | pytest, Git pre-push hook, and GitHub Actions | Test the committed snapshot before push and run the suite on GitHub. |
+| Optional model review | Groq or local Ollama | Review only the bundled public indicators when explicitly requested. |
+| Optional reference readers | Firecrawl or local Crawl4AI | Read one public page after explicit choice, outside the factory workflow. |
+
+The core workflow does not require an API key, hosted model, or optional reader. The bundled ITU indicators distributed by the World Bank are a data source, not a software dependency.
+
+## Safeguards and monitoring
+
 - **Safeguards:** Regional comparisons accept only the defined aggregate schema, reject duplicates and invalid percentages, stop without a rights declaration, and cannot be exported. A declaration is not independent verification of rights. Factory inputs are not sent to AI providers. The public HTML export excludes user evidence identifiers.
 - **Monitoring:** The local trace shows each stage's outcome and elapsed time. The pilot worksheet compares time for the same task and the share of quantitative claims traceable to a source. It does not retain the measurements after the page closes.
 - **Testing:** Covers successful builds, invalid inputs, source failures, attempted instruction injection treated as data, missing permissions, and export boundaries.

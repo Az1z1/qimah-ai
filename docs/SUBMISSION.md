@@ -8,7 +8,7 @@
 | Agent architecture and division of responsibilities | [Architecture](../README.md#architecture) and [agent roles](../README.md#agents-and-their-roles) |
 | Orchestration and a decision point | [Workflow diagram](WORKFLOW.md): the governance stage decides whether to build |
 | Advanced reasoning pattern | Plan-and-Execute with specialized stages in LangGraph |
-| Tools and AI technologies | [Technology and controls](../README.md#technologies-safeguards-and-monitoring) |
+| Tools and AI technologies | [Technology Stack](../README.md#technology-stack) |
 | Safeguards and monitoring | Strict aggregate input schema, rights gate, local processing, and elapsed time in the agent trace |
 | Normal, invalid, failure, and security cases | [Factory tests](../tests/test_factory.py), [data security tests](../tests/test_data_security.py), and [GitHub Actions](https://github.com/Az1z1/qimah-ai/actions) |
 | Installation, running, roadmap, and Academy link | [Project README](../README.md) |
