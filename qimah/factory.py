@@ -1,0 +1,250 @@
+"""Evidence-gated, local data-product factory. No automated market outreach."""
+from __future__ import annotations
+
+import csv
+from datetime import date
+from html import escape
+from io import StringIO
+from math import isfinite
+from time import perf_counter
+from typing import Literal, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
+
+from .economics import simulate
+
+SANDBOX = "https://dgp.sdaia.gov.sa/wps/portal/pdp/services/dataregulatorysandbox/"
+CST = "https://www.cst.gov.sa/en/knowledge-center/reports/saudi-internet-25-dashboard"
+WDI = "https://data.worldbank.org/indicator/IT.NET.BBND.P2?locations=SA"
+REGIONS = {
+    "riyadh": "الرياض", "makkah": "مكة المكرمة", "madinah": "المدينة المنورة",
+    "qassim": "القصيم", "eastern": "الشرقية", "asir": "عسير", "tabuk": "تبوك",
+    "hail": "حائل", "northern_borders": "الحدود الشمالية", "jazan": "جازان",
+    "najran": "نجران", "al_bahah": "الباحة", "al_jawf": "الجوف",
+}
+SIGNALS = (
+    {"code": "policy", "ar": "أولوية تنظيمية معلنة", "en": "Published policy signal",
+     "url": SANDBOX, "not": "Does not establish buyer demand or acceptance."},
+    {"code": "sector", "ar": "مرجع لسياق استخدام الإنترنت", "en": "Internet usage context",
+     "url": CST, "not": "Does not establish demand or permission to reuse a table."},
+)
+STAGES = ("discovery", "market", "governance", "builder", "verification")
+
+
+class Signal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["interview", "usability", "budget", "pilot"]
+    ref: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z][a-zA-Z0-9_-]+$")
+    observed: date
+
+    @model_validator(mode="after")
+    def valid_date(self):
+        if not date(2020, 1, 1) <= self.observed <= date.today():
+            raise ValueError("Invalid signal date")
+        return self
+
+
+class Scenario(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    customers: int = Field(3, ge=0, le=1_000_000)
+    price: float = Field(1500, ge=0, le=1_000_000)
+    adoption: float = Field(50, ge=0, le=100)
+    development_cost: float = Field(10000, ge=0, le=100_000_000)
+    monthly_cost: float = Field(2000, ge=0, le=100_000_000)
+    months: int = Field(6, ge=1, le=120)
+
+
+class FactoryInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scope: Literal["national", "regional"] = "national"
+    regional_csv: str = Field("", max_length=12_000)
+    permission_confirmed: StrictBool = False
+    rights: Literal["unknown", "authorized_internal", "open_licensed"] = "unknown"
+    source_id: str = Field("", max_length=32, pattern=r"^(?:[a-zA-Z][a-zA-Z0-9_-]{2,31})?$")
+    signals: list[Signal] = Field(default_factory=list, max_length=30)
+    scenario: Scenario = Field(default_factory=Scenario)
+
+    @model_validator(mode="after")
+    def reject_conflicts(self):
+        if len({x.ref.casefold() for x in self.signals}) != len(self.signals):
+            raise ValueError("Duplicate evidence reference")
+        if self.scope == "national" and (
+            self.regional_csv or self.permission_confirmed or self.source_id or self.rights != "unknown"
+        ):
+            raise ValueError("Unexpected regional inputs in national mode")
+        return self
+
+
+class State(TypedDict, total=False):
+    request: FactoryInput
+    national: list[dict]
+    started: float
+    trace: list[dict]
+    opportunity: dict
+    market: dict
+    governance: dict
+    product: dict
+    checks: dict
+
+
+def timed(state, stage, status):
+    return [*state.get("trace", []), {
+        "stage": stage, "status": status,
+        "elapsed_ms": round((perf_counter() - state["started"]) * 1000, 2),
+    }]
+
+
+def discover(state):
+    regional = state["request"].scope == "regional"
+    return {
+        "opportunity": {
+            "code": "digital-readiness",
+            "scope": "regional" if regional else "national",
+            "buyer": "Public-sector digital service planning teams",
+            "ar": "مقارنة الجاهزية الرقمية بين المناطق" if regional else "مرصد جاهزية القنوات الرقمية",
+            "en": "Regional digital readiness benchmark" if regional else "Digital channel readiness benchmark",
+        },
+        "trace": timed(state, "discovery", "ready"),
+    }
+
+
+def research(state):
+    records = state["request"].signals
+    counts = {k: sum(s.kind == k for s in records) for k in ("interview", "usability", "budget", "pilot")}
+    # Self-entered records are never independent validation; policy and connectivity are context only.
+    status = "review_required" if counts["budget"] or counts["pilot"] else "unvalidated"
+    market = {"status": status, "context": SIGNALS, "counts": counts, "verified_demand": False,
+              "reported": [s.model_dump(mode="json") for s in records]}
+    return {"market": market, "trace": timed(state, "market", status)}
+
+
+def govern(state):
+    r = state["request"]
+    allowed = r.scope == "national" or bool(
+        r.permission_confirmed and r.regional_csv and r.source_id and r.rights != "unknown"
+    )
+    info = {"allowed_to_build": allowed, "rights": "bundled_cc_by" if r.scope == "national" else r.rights,
+            "source_id": "ITU-WDI" if r.scope == "national" else r.source_id,
+            "external_share_approved": False}
+    return {"governance": info, "trace": timed(state, "governance", "ready" if allowed else "blocked")}
+
+
+def regional_rows(text):
+    rows = csv.reader(StringIO(text), strict=True)
+    if next(rows, None) != ["region", "year", "internet_access_pct"]:
+        raise ValueError("Invalid regional schema")
+    output = []
+    keys = set()
+    for cells in rows:
+        if len(cells) != 3:
+            raise ValueError("Invalid regional schema")
+        region, year, value = cells
+        year_i, metric = int(year), float(value)
+        key = (region, year_i)
+        if (
+            region not in REGIONS or not 2015 <= year_i <= date.today().year
+            or not isfinite(metric) or not 0 <= metric <= 100 or key in keys
+            or len(output) >= 160
+        ):
+            raise ValueError("Invalid region, period, percentage or duplicate")
+        keys.add(key)
+        output.append({"label": region, "ar": REGIONS[region], "en": region.replace("_", " ").title(),
+                       "year": year_i, "value": round(metric, 2)})
+    years = sorted({r["year"] for r in output if sum(x["year"] == r["year"] for x in output) >= 2})
+    if not years:
+        raise ValueError("At least two comparable regions for a shared year are required")
+    return sorted([r for r in output if r["year"] in years], key=lambda r: (r["year"], -r["value"], r["label"]))
+
+
+def build(state):
+    req = state["request"]
+    if req.scope == "regional":
+        try:
+            rows = regional_rows(req.regional_csv)
+        except (csv.Error, ValueError) as exc:
+            raise ValueError("Choose a valid aggregate CSV: region,year,internet_access_pct; include two regions with a shared year, unique rows, and percentages from 0 to 100.") from exc
+        unit = "pct"
+    else:
+        rows = [{"label": str(x["year"]), "ar": str(x["year"]), "en": str(x["year"]),
+                 "year": x["year"], "value": round(x["fixed_broadband_per_100"], 2)}
+                for x in state["national"]]
+        unit = "per_100"
+    a = req.scenario.model_dump()
+    economics = simulate(**{**a, "adoption": a["adoption"] / 100}, monthly_savings=0)
+    return {
+        "product": {"rows": rows, "unit": unit, "scope": req.scope, "economics": economics,
+                    "assumptions": a, "model": "Paid software and support, not raw-data resale"},
+        "trace": timed(state, "builder", "prototype_built"),
+    }
+
+
+def verify(state):
+    product = state["product"]
+    rows = product["rows"]
+    regional = product["scope"] == "regional"
+    tests = {
+        "minimum_coverage": len(rows) >= 2,
+        "valid_measurements": bool(rows) and all(
+            isfinite(r["value"]) and 0 <= r["value"] <= (100 if regional else 1000) for r in rows),
+        "unique_rows": len({(r["label"], r["year"]) for r in rows}) == len(rows),
+        "attributed": bool(state["governance"]["source_id"]),
+    }
+    passed = all(tests.values())
+    return {
+        "checks": {"tests": tests, "status": "technically_checked" if passed else "failed",
+                   "market_validated": False, "approved_for_release": False},
+        "trace": timed(state, "verification", "passed" if passed else "failed"),
+    }
+
+
+graph = StateGraph(State)
+for name, callback in zip(STAGES, (discover, research, govern, build, verify), strict=True):
+    graph.add_node(name, callback)
+graph.add_edge(START, "discovery")
+graph.add_edge("discovery", "market")
+graph.add_edge("market", "governance")
+graph.add_conditional_edges("governance", lambda s: "builder" if s["governance"]["allowed_to_build"] else "stop",
+                            {"builder": "builder", "stop": END})
+graph.add_edge("builder", "verification")
+graph.add_edge("verification", END)
+pipeline = graph.compile()
+
+
+def run_factory(body, national=None):
+    req = FactoryInput.model_validate(body)
+    state = pipeline.invoke({"request": req, "national": national or [], "started": perf_counter()})
+    return {k: state[k] for k in ("opportunity", "market", "governance", "product", "checks", "trace") if k in state}
+
+
+def export_product(result, ar=True):
+    """No script, trackers, private signal IDs, or uploaded aggregates leave by default."""
+    item = result.get("product")
+    if not item or item["scope"] != "national" or result["checks"]["status"] != "technically_checked":
+        return None
+    title = result["opportunity"]["ar" if ar else "en"]
+    choose = lambda a, b: a if ar else b
+    rows = "".join(
+        f'<tr><th scope="row">{r["year"]}</th><td>{r["value"]:.2f}</td>'
+        f'<td><meter value="{r["value"]:.2f}" max="{max(1, max(x["value"] for x in item["rows"]))}"></meter></td></tr>'
+        for r in item["rows"]
+    )
+    e = item["economics"]
+    return f"""<!doctype html><html lang="{'ar' if ar else 'en'}" dir="{'rtl' if ar else 'ltr'}">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escape(title)}</title>
+<style>body{{max-width:850px;margin:auto;padding:32px;font:17px/1.7 system-ui;color:#18224a;background:#f5f6fc}}
+header,section{{background:white;padding:22px;margin:12px 0;border-radius:16px}}
+table{{width:100%;text-align:start}}th,td{{padding:7px;border-bottom:1px solid #dfe2f4;text-align:start}}
+meter{{width:100%}}a{{color:#4338ca}}small{{color:#515a7a}}</style>
+<header><small>QIMAH / DATA PRODUCT PROTOTYPE</small><h1>{escape(title)}</h1>
+<p>{choose('نموذج اختُبر تقنيًا. ليس اعتمادًا تنظيميًا ولا إثباتًا للطلب.', 'Technically checked prototype. Not regulatory approval or proof of demand.')}</p></header>
+<section><h2>{choose('اشتراكات النطاق الثابت لكل 100 شخص', 'Fixed broadband subscriptions per 100 people')}</h2>
+<table aria-label="ITU WDI"><thead><tr><th>{choose('السنة','Year')}</th><th>{choose('القيمة','Value')}</th><th>{choose('المقارنة','Comparison')}</th></tr></thead><tbody>{rows}</tbody></table>
+<p><a href="{WDI}">ITU / World Bank WDI</a> · CC BY 4.0. {choose('إجماليات وطنية، وليست قياسات إقليمية.', 'National aggregates, not regional measurements.')}</p></section>
+<section><h2>{choose('فرضية نموذج العمل', 'Business model hypothesis')}</h2>
+<p>{choose('ترخيص البرنامج والدعم، لا بيع البيانات الخام.', 'Licence the software and support, not raw-data resale.')}</p>
+<p>{choose('صافي الفترة المفترض (ر.س.)', 'Illustrative period net (SAR)')}: <bdi>{e['profit']:,.0f}</bdi></p>
+<p>{choose('النتيجة حساب سيناريو من مدخلاتك، وليست توقعًا ماليًا.', 'Scenario computed from inputs; not a financial forecast.')}</p>
+<p>{choose('تجربة مقترحة: قارن زمن إعداد الموجز مع الطريقة اليدوية ونسبة الأرقام القابلة للتتبع.', 'Pilot: compare brief preparation time and the share of figures traceable to source.')}</p></section>
+</html>"""

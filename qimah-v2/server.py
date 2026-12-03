@@ -1,4 +1,4 @@
-"""Local v2 interface. The existing Streamlit app and analysis core remain intact."""
+"""Local bilingual data-product factory and source explorer."""
 from __future__ import annotations
 import base64
 import binascii
@@ -21,6 +21,7 @@ from starlette.staticfiles import StaticFiles
 from qimah.data_tools import load_dataset
 from qimah.decision_brief import build_brief, export_html, safe_source_url
 from qimah.economics import simulate
+from qimah.factory import export_product, run_factory
 from qimah.local_web import local_reader_available, read_local_reference
 from qimah.providers import ProviderError, ProviderSettings, generate_structured
 from qimah.security import MAX_BYTES, fetch_public_url, mask_personal_data
@@ -135,6 +136,15 @@ def reference_data(body):
         raise ValueError("Choose a page reader.")
     return {"engine":engine,"url":url,"text":text}
 
+def factory_data(body):
+    raw = dict(body)
+    raw.pop("lang", None)
+    scope = raw.get("scope", "national")
+    national = run_analysis(bundled("public"))["connectivity_trends"] if scope == "national" else None
+    result = run_factory(raw, national)
+    return {"factory": result, "download": {k: export_product(result, ar=k == "ar") for k in ("ar", "en")}}
+
+
 def economic_data(body):
     defaults = {"customers":100,"price":500,"adoption":20,"development_cost":100000,
                 "monthly_cost":10000,"monthly_savings":0,"months":12}
@@ -189,6 +199,7 @@ app = Starlette(routes=[
     Route("/api/analyze",endpoint(analyze_data),methods=["POST"]),
     Route("/api/review",endpoint(review_data),methods=["POST"]),
     Route("/api/economics",endpoint(economic_data),methods=["POST"]),
+    Route("/api/factory",endpoint(factory_data),methods=["POST"]),
     Route("/api/reference",endpoint(reference_data),methods=["POST"]),
 ])
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=["127.0.0.1","localhost"])

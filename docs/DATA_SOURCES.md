@@ -32,3 +32,9 @@ QIMAH bundles Saudi Arabia annual observations for 2015–2024 from the ITU Worl
 - License: https://creativecommons.org/licenses/by/4.0/
 
 See data/public/manifest.json for the original API queries and audit metadata. These figures are national aggregates, not regional demand measurements. Subscription counts may outnumber residents.
+
+## Factory market context and regional import
+
+- The [SDAIA data regulatory sandbox](https://dgp.sdaia.gov.sa/wps/portal/pdp/services/dataregulatorysandbox/) describes a Data Monetization track. This is a policy signal, not evidence of a customer, commercial demand, eligibility, or regulatory approval.
+- The [CST Saudi Internet 2025 dashboard](https://www.cst.gov.sa/en/knowledge-center/reports/saudi-internet-25-dashboard) is a separate starting point for internet-use context. QIMAH links to it and does not bundle or infer reuse rights for any dashboard extract.
+- Regional comparisons use user-supplied authorized aggregate percentages for comparable definitions and periods. They never infer regional figures from national data. The app records the user's source reference and rights declaration, not independent verification of rights.
