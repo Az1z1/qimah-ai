@@ -1,16 +1,34 @@
 export function render(g) {
-  const {l,head,region,field}=g;
-  const title=l("مصنع منتجات البيانات","Data product factory");
+  const {l,region,field}=g;
+  const title=l("هل بياناتك تكفي لتجربة الفكرة؟","Is your data ready for a pilot?");
   const opts=(items)=>items.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   const kinds=[["interview",l("مقابلة استكشافية","Discovery interview")],["usability",l("اختبار استخدام","Usability test")],["budget",l("إشارة ميزانية موثقة","Documented budget signal")],["pilot",l("اهتمام مكتوب بالتجربة","Written pilot interest")]];
   const schema="region,year,internet_access_pct";
   const labels=[l("اختر البيانات","Choose data"),l("ابنِ النموذج","Build prototype"),l("راجع القرار","Review decision")];
-  return region(head("QIMAH / PRODUCT FACTORY",title,l("جرّب نموذج الجاهزية الرقمية ببيانات سعودية منشورة، أو قارن المناطق ببيانات مصرّح باستخدامها.","Try digital readiness with published Saudi indicators, or compare regions using authorized data."))+
-    `<ol class="factory-steps" aria-label="${l("خطوات الاستخدام","Workflow steps")}">${labels.map((x,i)=>`<li><b>0${i+1}</b>${x}</li>`).join("")}</ol>
+  const stepState=l("خطوات الاستخدام","Workflow steps");
+  return region(`<section class="factory-shell" aria-labelledby="factory-title">
+    <header class="factory-mast">
+      <div><span class="eyebrow">QIMAH / ${l("مصنع منتجات البيانات","Data product factory")}</span>
+      <h1 id="factory-title">${title}</h1>
+      <p>${l("جرّب مؤشرًا سعوديًا منشورًا، أو افحص بيانات مجمّعة مصرّحًا باستخدامها قبل بناء نموذج أولي.","Try a published Saudi indicator, or check authorized aggregates before building a prototype.")}</p></div>
+      <div class="factory-seal" aria-hidden="true"><img src="/assets/logo.svg" width="48" height="48" alt=""></div>
+    </header>
+    <ol class="factory-steps" aria-label="${stepState}">${labels.map((x,i)=>`<li data-flow-step="${i+1}" ${i===0?'aria-current="step"':''}><b>0${i+1}</b><span>${x}</span></li>`).join("")}</ol>
     <form id="factory-form" class="factory-form">
-    <article class="block factory-start"><div class="card-top">01 / DATA</div><h2>${l("ابدأ بنطاق البيانات","Choose your data scope")}</h2>
-    ${field(l("نطاق النموذج","Prototype scope"),`<select name="scope">${opts([["national",l("المرصد الوطني • بيانات ITU المنشورة","National benchmark • published ITU data")],["traffic_demo",l("مثال المرور • بيانات اصطناعية","Traffic walkthrough • synthetic data")],["metadata_demo",l("اختلاف تعريف المؤشر • مثال اصطناعي","Metric definition mismatch • synthetic example")],["regional",l("مقارنة المناطق • بيانات مصرّح بها","Regional benchmark • authorized data")]])}</select>`)}
-    <aside id="traffic-context" class="note detail-line" hidden><strong>${l("سؤال التجربة: أين نختبر خدمة مرورية رقمية؟","Pilot question: where could we test a digital traffic service?")}</strong><p>${l("المؤشر الوطني يعطي سياقًا فقط. قبل اختيار منطقة فعليًا نحتاج مجاميع استخدام الخدمة حسب القناة والمنطقة، ومؤشر اتصال إقليمي بتعريف وفترة متطابقين وحقوق استخدام مؤكدة. الأرقام هنا تعليمية وليست من المرور.","The national indicator is context only. A real decision needs authorized service volumes by channel and region, plus a comparable regional connectivity measure. The figures here are synthetic, not traffic department data.")}</p></aside>
+    <article class="block factory-start"><div class="factory-input-head"><div>
+      <div class="card-top">${l("01 / نقطة البداية","01 / START HERE")}</div>
+      <h2>${l("اختر نقطة الانطلاق","Choose your starting point")}</h2></div>
+      <span class="pill factory-scope-badge" id="factory-scope-badge"><span aria-hidden="true">●</span> <span></span></span>
+    </div>
+    <div class="factory-source-intro"><p id="factory-scope-copy"></p></div>
+    <div class="factory-command"><button type="submit" id="factory-build" class="primary">${l("جرّب النموذج الوطني","Try the national prototype")}</button>
+    <span class="muted">${l("بدون مفاتيح API أو مشاركة بيانات.","No API keys or external data sharing.")}</span></div>
+    <div class="factory-alternatives"><button type="button" class="ghost" id="factory-use-data">${l("استخدم بياناتك","Use your data")}</button>
+    <details class="factory-scope-choices"><summary>${l("تغيير المصدر أو تجربة الأمثلة","Change source or try examples")}</summary>
+    ${field(l("نطاق النموذج","Prototype scope"),`<select name="scope">
+      <optgroup label="${l("مصادر التحليل","Analysis sources")}">${opts([["national",l("المرصد الوطني • بيانات ITU المنشورة","National benchmark • published ITU data")],["regional",l("مقارنة المناطق • بيانات مصرّح بها","Regional benchmark • authorized data")]])}</optgroup>
+      <optgroup label="${l("أمثلة توضيحية ببيانات اصطناعية","Walkthroughs with synthetic data")}">${opts([["traffic_demo",l("مثال المرور • بيانات اصطناعية","Traffic walkthrough • synthetic data")],["metadata_demo",l("اختلاف تعريف المؤشر • مثال اصطناعي","Metric definition mismatch • synthetic example")]])}</optgroup>
+    </select>`)}</details></div>
     <div id="regional-fields" hidden>
     ${field(l("معرّف المصدر (بدون أسماء أو أسرار)","Source ID (no names or secrets)"),'<input name="source_id" placeholder="ICT-2025" maxlength="32" pattern="[a-zA-Z][a-zA-Z0-9_\\-]{2,31}">')}
     ${field(l("حقوق الاستخدام","Reuse rights"),`<select name="rights">${opts([["unknown",l("غير مؤكدة","Unconfirmed")],["authorized_internal",l("تصريح للاستخدام الداخلي","Authorized internal use")],["open_licensed",l("ترخيص مفتوح تمت مراجعته","Reviewed open licence")]])}</select>`)}
@@ -19,8 +37,6 @@ export function render(g) {
     ${field(l("بطاقات المصادر (CSV)","Source metadata (CSV)"),'<textarea name="metadata_csv" rows="4" maxlength="24000" spellcheck="false" dir="ltr" placeholder="region,year,definition,publisher,source_ref"></textarea>')}
     <p class="note"><code>region,year,definition,publisher,source_ref</code><br>${l("أضف بطاقة لكل منطقة وسنة. اختر people_using لاستخدام الأفراد، أو households_connected لاتصال الأسر. اكتب اسم الجهة الناشرة ومرجعًا علنيًا أو معرّفًا غير حساس. لا تخلط التعريفين.","Add one card per region and year. Use people_using for individual usage or households_connected for household access. Enter the publisher and a public reference or non-sensitive ID. Do not mix definitions.")}</p>
     <label class="choice"><input name="permission" type="checkbox">${l("تحققت من الحق في الاستخدام المحلي ومن تجانس تعريف المؤشر","I checked internal-use rights and the indicator definition")}</label></div>
-    <div class="factory-command"><button type="submit" id="factory-build" class="primary">${l("جرّب النموذج الوطني","Try the national prototype")}</button>
-    <span class="muted">${l("بدون مفاتيح API أو مشاركة بيانات.","No API keys or external data sharing.")}</span></div>
     <p id="factory-status" class="factory-status" role="status" aria-live="polite"></p>
     </article>
     <details class="block factory-options"><summary>${l("أدلة الطلب والجدوى (اختياري)","Demand evidence and economics (optional)")}</summary>
@@ -31,7 +47,7 @@ export function render(g) {
     <div id="signal-list"></div>
     <details class="detail-line"><summary>${l("فرضيات نموذج العمل","Business model assumptions")}</summary><div class="formgrid detail-line">${[["customers",l("العملاء المحتملون","Potential customers"),3,0,1000000,1],["price",l("سعر شهري (ر.س.)","Monthly price (SAR)"),1500,0,1000000,.01],["adoption",l("التبني (%)","Adoption (%)"),50,0,100,.1],["development_cost",l("تكلفة التطوير","Development cost"),10000,0,100000000,.01],["monthly_cost",l("التشغيل الشهري","Monthly operating cost"),2000,0,100000000,.01],["months",l("عدد الأشهر","Period in months"),6,1,120,1]].map(([name,label,value,min,max,step])=>field(label,`<input name="${name}" type="number" value="${value}" min="${min}" max="${max}" step="${step}" required>`)).join("")}</div></details>
     </div></details>
-    </form><div id="factory-output" tabindex="-1"></div>`);
+    </form><div id="factory-output" tabindex="-1" role="region" aria-label="${l("نتيجة التحليل","Analysis result")}"></div></section>`);
 }
 
 export function connect(g) {
@@ -48,13 +64,40 @@ export function connect(g) {
     guidance.textContent=message;
     guidance.classList.toggle("error",error);
   };
-  const working=()=>l("جارٍ بناء النموذج…","Building the prototype…");
+  const working=()=>l("جارٍ تحليل البيانات…","Reviewing the data…");
+  const scopeChoices=el.querySelector(".factory-scope-choices");
+  scopeChoices.open=!!mem.scopeOpen;
+  scopeChoices.ontoggle=()=>{mem.scopeOpen=scopeChoices.open};
+  $("#factory-use-data").onclick=()=>{
+    const picker=el.elements.scope;
+    picker.value=picker.value==="regional"?"national":"regional";
+    picker.dispatchEvent(new Event("change",{bubbles:true}));
+    if(picker.value==="regional")el.elements.source_id.focus();
+    else buildButton.focus();
+  };
   function updateScope(){
     const regional=el.elements.scope.value==="regional";
     const mismatch=el.elements.scope.value==="metadata_demo";
     const demo=el.elements.scope.value==="traffic_demo"||mismatch;
-    $("#regional-fields").hidden=!regional;
-    $("#traffic-context").hidden=!demo;
+    const fields=$("#regional-fields"), command=buildButton.parentElement;
+    fields.hidden=!regional;
+    const anchor=regional?fields:el.querySelector(".factory-source-intro");
+    if(anchor.nextElementSibling!==command)anchor.after(command);
+    const badge=$("#factory-scope-badge");
+    badge.dataset.scope=demo?"demo":regional?"regional":"national";
+    badge.lastElementChild.textContent=demo?l("مثال اصطناعي","Synthetic example"):regional?l("مدخلات محلية","Local inputs"):l("بيانات عامة منشورة","Published public data");
+    $("#factory-scope-copy").textContent=mismatch?
+      l("شاهد لماذا تتوقف المقارنة عندما يختلف تعريف المؤشر، حتى لو تطابقت السنة.","See why mixed definitions stop a comparison, even when the year matches."):
+      demo?l("مثال تعليمي يوضح كيف يراجع النظام بيانات تجربة مرورية ويصحح المقارنة.","A fictional traffic case shows how QIMAH reviews and corrects a benchmark."):
+      regional?l("قارن مناطق في سنة مشتركة بعد التحقق من اكتمال بطاقات المصدر وإقرار حقوق الاستخدام.","Compare regions in a shared year after supplying source cards and declaring reuse rights."):
+      l("يعرض النموذج الوطني اتجاه اشتراكات النطاق الثابت عبر الزمن. ما يرتّب المناطق أو يختار موقع تجربة.","The national prototype shows fixed broadband trends over time. It does not rank regions or choose a pilot site.");
+    $("#factory-use-data").textContent=regional?l("ارجع للمؤشر الوطني","Back to national data"):l("استخدم بياناتك","Use your data");
+    el.classList.toggle("factory-running",!!mem.pending);
+    for(const step of document.querySelectorAll("[data-flow-step]")){
+      const n=Number(step.dataset.flowStep), current=mem.result?3:mem.pending?2:1;
+      step.dataset.state=n===current?"current":n<current?"done":"next";
+      if(n===current)step.setAttribute("aria-current","step");else step.removeAttribute("aria-current");
+    }
     buildButton.textContent=mem.pending?working():mismatch?l("جرّب اختلاف التعريف","Test mismatched definitions"):demo?l("شغّل مثال المرور","Run the traffic walkthrough"):regional?l("ابنِ المقارنة الإقليمية","Build the regional comparison"):l("جرّب النموذج الوطني","Try the national prototype");
     buildButton.disabled=!!mem.pending;
   }
@@ -82,7 +125,7 @@ export function connect(g) {
   updateScope();
   const feedback=()=>({
     success:l("اكتمل بناء النموذج.","Prototype build completed."),
-    blocked:l("أوقفت الحوكمة البناء. راجع البيانات والموافقة.","Governance blocked the build. Check data and permission."),
+    blocked:l("توقف التحليل. بطاقة القرار توضّح السبب.","The analysis stopped. The decision card explains why."),
     needs_evidence:l("البيانات غير كافية للمقارنة. راجع بطاقة القرار.","There is not enough comparable data. Review the decision card."),
     invalid_csv:l("تعذّرت قراءة CSV. تأكد من الأعمدة المطلوبة، ونسب من 0 إلى 100، ومنطقتين على الأقل في السنة نفسها بدون تكرار.","Invalid CSV. Check the required columns, use values from 0 to 100, and include two distinct regions in the same year."),
     error:l("تعذّر بناء النموذج. راجع المدخلات وحاول مرة ثانية.","The prototype could not be built. Check the inputs and try again."),
@@ -152,24 +195,81 @@ export function connect(g) {
     const source=demo?l("مثال اصطناعي داخلي، ليس بيانات حكومية","Bundled synthetic fixture, not government data"):v.governance.source_id||l("لم يقدم معرّف مصدر","No source ID supplied");
     const reviewNote=review?.attempts?l(`استبعدت المراجعة ${review.excluded_rows} من الصفوف للسنوات غير القابلة للمقارنة (${review.excluded_years.join("، ")}) وأعادت البناء مرة واحدة دون تغيير القيم.`,`Review excluded ${review.excluded_rows} row(s) for incomplete years (${review.excluded_years.join(", ")}) and rebuilt once without changing values.`):
       review?l("توقفت المراجعة دون إعادة بناء: لا يمكن إنشاء مقارنة من المدخلات المتاحة.","Review stopped without a rebuild: the supplied data could not support a comparison."):"";
-    root.innerHTML=`<article class="block feature section-gap"><div class="action-row"><span class="pill">${demo?l("بيانات اصطناعية","Synthetic data"):l("بطاقة قرار التجربة","Pilot decision card")}</span>${packet.download?.[lang]?`<button type="button" id="factory-download" class="ghost">${l("نزّل النموذج HTML","Download HTML prototype")}</button>`:""}</div>
-    <div class="card-top detail-line">${esc(v.opportunity[lang])}</div>
-    <h2 class="detail-line">${esc(decisionTitle)}</h2>
-    <dl class="factory-decision"><div><dt>${l("السبب","Reason")}</dt><dd>${esc(evidence)}</dd></div><div><dt>${l("المصدر","Source")}</dt><dd>${esc(source)}</dd></div><div><dt>${l("ما الذي لم يثبت؟","What is unproven?")}</dt><dd>${esc(gap)}</dd></div><div><dt>${l("الخطوة التالية","Next step")}</dt><dd>${esc(next)}</dd></div></dl>
-    ${md?.status==="compatible"?`<p class="note detail-line">${esc(metricLabel||"")} · ${md.basis==="manifest"?esc(md.publisher):md.basis==="synthetic"?l("بطاقات مصادر اصطناعية","Synthetic source cards"):l("التوافق مبني على الإفادات، وليس تحققًا مستقلًا من طريقة القياس.","Compatibility is based on declarations, not independent verification of methodology.")}</p>`:""}
-    ${reviewNote?`<p class="note detail-line">${esc(reviewNote)}</p>`:""}
-    ${product?`<div class="factory-result"><div><h3>${esc(metricLabel||"")}</h3>${product.scope==="regional"?field(l("سنة المقارنة","Comparison year"),`<select id="factory-year">${[...new Set(product.rows.map(x=>x.year))].reverse().map(y=>`<option>${y}</option>`).join("")}</select>`):`<p class="note">${l("بيانات وطنية، وليست إقليمية","National, not regional data")} · <a href="https://data.worldbank.org/indicator/IT.NET.BBND.P2?locations=SA" target="_blank" rel="noopener noreferrer">ITU / WDI</a> · CC BY 4.0</p>`}<div id="factory-chart"></div></div>
-    </div><details class="factory-scenario detail-line"><summary>${l("عرض سيناريو الجدوى الافتراضي","Show illustrative economics")}</summary><p>${l("النموذج المقترح: ترخيص التحليل والدعم، لا بيع البيانات الخام. الأرقام التالية افتراضات فقط، وليست إيرادات فعلية.","Proposed model: license analytics and support rather than reselling raw data. These are assumptions, not actual revenue.")}</p><p>${l("صافي الفترة المفترض","Illustrative period net")}: <strong><bdi>${month(product.economics.profit)} SAR</bdi></strong></p></details>`:""}</article>
-    <div class="grid two section-gap"><article class="block"><h2>${l("ما عندنا من أدلة","Evidence on hand")}</h2><span class="pill">${status(v.market.status)}</span>
-    <ul class="source-list">${v.market.context.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x[lang])}</a><small>${l("سياق فقط، وليس تحققًا من الطلب.","Context only, not customer validation.")}</small></li>`).join("")}</ul>
-    <p>${Object.entries(v.market.counts).map(([k,val])=>`${kinds[k]}: ${val}`).join(" · ")}</p></article>
-    <article class="block"><h2>${l("سجل الوكلاء والفحص","Agent and verification trace")}</h2>${gridTable([l("المرحلة","Stage"),l("الحالة","Status"),l("الوقت (ms)","Elapsed (ms)")],v.trace.map(x=>[stages[x.stage],metaStatus[x.status]||retryStatus[x.status]||status(x.status),x.elapsed_ms]))}${v.checks?`<p class="note">${Object.values(v.checks.tests).filter(Boolean).length}/${Object.keys(v.checks.tests).length} ${l("فحوص تقنية ناجحة","technical checks passed")}</p>`:""}</article></div>
-    ${product&&!demo?`<form id="pilot-form" class="block section-gap"><h2>${l("قيّم التجربة الفعلية","Measure a real pilot")}</h2><p class="muted">${l("بعد التجربة على نفس المهمة، أدخل الوقت وعدد الادعاءات التي قدرت ترجعها لمصدرها. الرقم لا يُحفظ بعد إغلاق الصفحة.","After the same task, enter measured timings and the number of claims you could trace. Measurements are not retained after closing the page.")}</p><div class="formgrid">${[["manual",l("الزمن اليدوي (دقائق)","Manual time (minutes)"),.1,.1],["prototype",l("زمن النموذج (دقائق)","Prototype time (minutes)"),.1,.1],["claims",l("الادعاءات الرقمية (عدد)","Quantitative claims (count)"),1,1],["traceable",l("الموثّق منها (عدد)","Traceable claims (count)"),0,1]].map(([k,t,m,s])=>field(t,`<input type="number" name="${k}" min="${m}" step="${s}" required>`)).join("")}</div>${g.button(l("احسب نتائج التجربة","Calculate pilot results"),"ghost")}<p id="pilot-result" role="status"></p></form>`:""}`;
+    const measure=product&&!demo;
+    const canTrial=v.decision==="limited_trial"&&!demo;
+    const year=latest?.year;
+    const kind=demo?l("مثال اصطناعي","Synthetic example"):product?.scope==="national"?l("بيانات وطنية منشورة","Published national data"):l("بيانات مقدَّمة للتحليل","Submitted data");
+    root.innerHTML=`<article class="block factory-board section-gap" data-decision="${esc(v.decision)}" aria-labelledby="factory-result-heading">
+    <header class="factory-result-head"><div>
+      <div class="card-top">${l("03 / بطاقة القرار","03 / DECISION CARD")}</div>
+      <h2 id="factory-result-heading">${esc(decisionTitle)}</h2>
+      <p>${esc(v.opportunity[lang])}</p></div>
+      <span class="pill">${kind}</span></header>
+    <div class="factory-board-body">
+      <div class="factory-decision">
+        <div><h3>${l("وش يدعم القرار؟","What supports this decision?")}</h3><p>${esc(evidence)}</p></div>
+        <div class="factory-next"><h3>${l("وش الخطوة الجاية؟","What should happen next?")}</h3><p>${esc(next)}</p></div>
+        <div><h3>${l("وش اللي ما ثبت؟","What is still unproven?")}</h3><p>${esc(gap)}</p></div>
+      </div>
+      <section class="factory-proof" aria-label="${l("دليل القرار","Decision evidence")}">
+        <h3>${l("دليل القرار","Decision evidence")}</h3>
+        <dl class="factory-facts"><div><dt>${l("المصدر","Source")}</dt><dd>${product?.scope==="national"?'<a href="https://data.worldbank.org/indicator/IT.NET.BBND.P2?locations=SA" target="_blank" rel="noopener noreferrer">ITU / WDI</a> · CC BY 4.0':esc(source)}</dd></div>
+        <div><dt>${l("التعريف","Definition")}</dt><dd>${esc(metricLabel||l("لم يتم التحقق من تعريف قابل للمقارنة","Comparable definition not established"))}</dd></div>
+        <div><dt>${l("آخر سنة في الناتج","Latest year in result")}</dt><dd>${year??"—"}</dd></div></dl>
+        ${md?.status==="compatible"&&md.basis!=="manifest"?`<p class="note">${md.basis==="synthetic"?l("بطاقات مصادر اصطناعية.","Synthetic source cards."):l("التوافق مبني على الإفادات، وليس تحققًا مستقلًا من طريقة القياس.","Compatibility is based on declarations, not independent verification of methodology.")}</p>`:""}
+        ${product?`<div class="factory-result">${product.scope==="regional"?field(l("سنة المقارنة","Comparison year"),`<select id="factory-year">${[...new Set(rows.map(x=>x.year))].reverse().map(y=>`<option>${y}</option>`).join("")}</select>`):`<p class="note">${l("اتجاه وطني وليس مقارنة مناطق","National trend, not a regional comparison")}</p>`}<div id="factory-chart"></div></div>`:`<p class="note">${l("لا رسم ولا تصدير قبل اجتياز الفحوص المطلوبة.","No chart or export until the necessary checks pass.")}</p>`}
+      </section>
+    </div>
+    ${reviewNote?`<p class="factory-review note">${esc(reviewNote)}</p>`:""}
+    <div class="factory-result-actions">${packet.download?.[lang]?`<button type="button" id="factory-download" class="ghost">${l("نزّل النموذج HTML","Download HTML prototype")}</button>`:""}
+    ${canTrial?`<button type="button" id="factory-open-pilot" class="primary">${l("خطّط لتجربة محدودة","Plan a limited pilot")}</button>`:""}
+    ${!product?`<button type="button" id="factory-fix" class="ghost">${l("راجع المدخلات","Review inputs")}</button>`:""}</div>
+    </article>
+    ${measure?`<details id="factory-pilot" class="block factory-disclosure"><summary>${canTrial?l("خطة تجربة محدودة","Limited pilot plan"):l("قياس استخدام النموذج • بعد المراجعة","Measure usage after review")}</summary>
+      ${canTrial?`<dl class="factory-pilot-plan"><div><dt>${l("المهمة","Task")}</dt><dd>${l("خلّ فريقًا واحدًا يعد موجزًا لنفس المؤشر بالطريقة المعتادة ثم بالنموذج.","Ask one team to prepare the same indicator brief using its usual process and then the prototype.")}</dd></div>
+      <div><dt>${l("مؤشرات النجاح","Success measures")}</dt><dd>${l("اتفق على الهدف قبل البدء: وقت أقل، وإمكانية تتبّع الأرقام إلى مصادرها. سجّل القياس أدناه.","Agree targets upfront: less time and traceable figures. Record the measurements below.")}</dd></div>
+      <div><dt>${l("حدود التجربة","Pilot limits")}</dt><dd>${l("بيانات وطنية عامة؛ لا ترتيب للمناطق ولا اعتماد لإطلاق الخدمة.","Public national evidence only; no regional rankings or launch approval.")}</dd></div></dl>`:""}
+      <form id="pilot-form"><p class="muted">${l("أدخل نتائج قياس فعلية لنفس المهمة. الأرقام لا تُحفظ بعد إغلاق الصفحة.","Enter observed measurements for the same task. They are not retained after closing the page.")}</p><div class="formgrid detail-line">${[["manual",l("الزمن اليدوي (دقائق)","Manual time (minutes)"),.1,.1],["prototype",l("زمن النموذج (دقائق)","Prototype time (minutes)"),.1,.1],["claims",l("الادعاءات الرقمية (عدد)","Quantitative claims (count)"),1,1],["traceable",l("الموثّق منها (عدد)","Traceable claims (count)"),0,1]].map(([k,t,m,s])=>field(t,`<input type="number" name="${k}" min="${m}" step="${s}" required>`)).join("")}</div>${g.button(l("احسب نتائج التجربة","Calculate pilot results"),"ghost")}<p id="pilot-result" role="status"></p></form></details>`:""}
+    <details class="block factory-disclosure"><summary>${l("سجل الوكلاء والفحص","Agent and verification trace")}</summary>
+      <ol class="factory-trace">${v.trace.map(x=>`<li><strong>${esc(stages[x.stage]||x.stage)}</strong><span>${esc(metaStatus[x.status]||retryStatus[x.status]||status(x.status))}</span><bdi>${esc(x.elapsed_ms)} ms</bdi></li>`).join("")}</ol>
+      ${v.checks?`<p class="note">${Object.values(v.checks.tests).filter(Boolean).length}/${Object.keys(v.checks.tests).length} ${l("فحوص تقنية ناجحة","technical checks passed")}</p>`:""}</details>
+    <details class="block factory-disclosure"><summary>${l("أدلة السوق والجدوى","Market evidence and economics")}</summary>
+      <div class="detail-line"><span class="pill">${status(v.market.status)}</span>
+      <ul class="source-list">${v.market.context.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x[lang])}</a><small>${l("سياق فقط، وليس تحققًا من الطلب.","Context only, not customer validation.")}</small></li>`).join("")}</ul>
+      <p>${Object.entries(v.market.counts).map(([k,val])=>`${kinds[k]}: ${val}`).join(" · ")}</p></div>
+      ${product?`<div class="factory-scenario detail-line"><h3>${l("سيناريو الجدوى الافتراضي","Illustrative economics")}</h3><p>${l("النموذج المقترح: ترخيص التحليل والدعم، لا بيع البيانات الخام. الأرقام التالية افتراضات فقط، وليست إيرادات فعلية.","Proposed model: license analytics and support rather than reselling raw data. These are assumptions, not actual revenue.")}</p><p>${l("صافي الفترة المفترض","Illustrative period net")}: <strong><bdi>${month(product.economics.profit)} SAR</bdi></strong></p></div>`:""}
+    </details>`;
+    if($("#factory-open-pilot"))$("#factory-open-pilot").onclick=()=>{
+      const panel=$("#factory-pilot");panel.open=true;panel.querySelector("summary").focus();
+    };
+    if($("#factory-fix"))$("#factory-fix").onclick=()=>{
+      if(el.elements.scope.value==="regional")(metaIssue?el.elements.metadata_csv:el.elements.source_id).focus();
+      else{scopeChoices.open=true;el.elements.scope.focus();}
+    };
     function chart(){
       const target=$("#factory-chart");if(!target)return;
-      const y=$("#factory-year")?.value, rows=y?product.rows.filter(x=>String(x.year)===y):product.rows;
-      const limit=product.unit==="pct"?100:Math.max(1,...rows.map(x=>x.value));
-      target.innerHTML=`<ul class="benchmark-list">${rows.map(x=>`<li><span>${esc(x[lang])}</span><meter min="0" max="${limit}" value="${x.value}" aria-label="${esc(x[lang])}"></meter><bdi>${month(x.value)}${product.unit==="pct"?"%":""}</bdi></li>`).join("")}</ul>`;
+      const y=$("#factory-year")?.value, values=y?rows.filter(x=>String(x.year)===y):rows;
+      const limit=product.unit==="pct"?100:Math.max(1,...values.map(x=>x.value));
+      const amount=x=>month(x.value)+(product.unit==="pct"?"%":"");
+      const table=gridTable([y?l("المنطقة","Region"):l("السنة","Year"),l("القيمة","Value")],values.map(x=>[y?x[lang]:x.year,amount(x)]));
+      const graphic=y?`<ul class="benchmark-list" aria-hidden="true">${values.map(x=>`<li><span>${esc(x[lang])}</span><meter min="0" max="${limit}" value="${x.value}"></meter><bdi>${amount(x)}</bdi></li>`).join("")}</ul>`:nationalTrend(values,limit);
+      target.innerHTML=`${graphic}<details class="factory-table"><summary>${l("جدول القيم","View data table")}</summary>${table}</details>`;
+      function nationalTrend(points,max){
+        const end=points.at(-1);
+        if(!end)return "";
+        const first=points[0], x=p=>37+287*(p.year-first.year)/Math.max(1,end.year-first.year), cy=p=>125-100*p.value/max;
+        const d=points.map((p,i)=>`${i?"L":"M"}${x(p).toFixed(1)},${cy(p).toFixed(1)}`).join(" ");
+        return `<div class="factory-trend-caption"><strong><bdi>${amount(end)}</bdi></strong><span>${l("لكل 100 شخص","per 100 people")} · ${end.year}</span></div>
+          <svg class="factory-trend" viewBox="0 0 352 151" dir="ltr" aria-hidden="true">
+            <defs><linearGradient id="factory-area" x2="0" y2="1"><stop stop-color="#6d68e3" stop-opacity=".3"/><stop offset="1" stop-color="#6d68e3" stop-opacity="0"/></linearGradient></defs>
+            <path d="M37 25H324 M37 75H324 M37 125H324" fill="none" stroke="#dce3f3"/>
+            <text x="32" y="28" text-anchor="end">${month(max)}</text><text x="32" y="129" text-anchor="end">0</text>
+            <text x="37" y="146">${first.year}</text><text x="324" y="146" text-anchor="end">${end.year}</text>
+            <path d="${d} L${x(end)},125 L37,125 Z" fill="url(#factory-area)"/>
+            <path d="${d}" fill="none" stroke="#4b43d7" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${x(end)}" cy="${cy(end)}" r="4.6" fill="#4b43d7" stroke="#fff" stroke-width="2"/>
+          </svg>`;
+      }
     }
     chart();if($("#factory-year"))$("#factory-year").onchange=chart;
     if($("#factory-download"))$("#factory-download").onclick=()=>{

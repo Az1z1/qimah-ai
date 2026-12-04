@@ -112,6 +112,10 @@ QIMAH implements **Reflection / Self-Critique** as a bounded, deterministic revi
 | Optional model review | Groq or local Ollama | Review only the bundled public indicators when explicitly requested. |
 | Optional reference readers | Firecrawl or local Crawl4AI | Read one public page after explicit choice, outside the factory workflow. |
 
+## Decision workspace
+
+The interface follows **Choose → Analyze → Decide**. Published national evidence is the default, authorized local aggregates are a separate entry, and synthetic walkthroughs are labeled as such. The result puts the outcome and next step ahead of the evidence chart, data table, and expandable agent trace. The national limited-pilot plan proposes a task to test and measures to collect; it is not approval to launch. The workspace uses responsive CSS, HTML/SVG charts, and reduced-motion-aware feedback without introducing a frontend framework or CDN dependency. See [interaction checks](docs/WORKFLOW.md#interaction-checks).
+
 The core workflow does not require an API key, hosted model, or optional reader. The bundled ITU indicators distributed by the World Bank are a data source, not a software dependency.
 
 ## Safeguards and monitoring
@@ -150,7 +154,7 @@ No API keys are needed for the main workflow. For optional integrations, copy `.
 .\Run-Qimah-V2.cmd
 ```
 
-Open `http://127.0.0.1:8502/#factory`. Choose **National benchmark → Try the national prototype**. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
+Open `http://127.0.0.1:8502/#factory` and choose **Try the national prototype**. Use **Use your data** for authorized aggregates or **Change source or try examples** for synthetic walkthroughs. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
 
 ### Development and checks
 
