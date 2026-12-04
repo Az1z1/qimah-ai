@@ -173,3 +173,7 @@ Use a feature branch, smoke-test the affected browser flow, run the local tests,
 3. Collect evidence of buyer demand or willingness to pay before making commercial claims or expanding the product.
 
 [SDAIA Academy on GitHub](https://github.com/SDAIAAcademy) · Independent educational project; not an official SDAIA product.
+
+### Public web deployment
+
+The root `public_web.py` is the restricted Vercel entrypoint. It serves the same bilingual interface and runs the existing Python workflow against bundled public indicators and synthetic examples. It does not enable uploads, remote URL fetching, configured model providers, third-party readers, or regional input. Vercel installs the pinned runtime dependencies declared in `pyproject.toml`. The local launcher continues to use the original server. Public requests do not require keys.
