@@ -177,3 +177,5 @@ Use a feature branch, smoke-test the affected browser flow, run the local tests,
 ### Public web deployment
 
 The root `public_web.py` is the restricted Vercel entrypoint. It serves the same bilingual interface and runs the existing Python workflow against bundled public indicators and synthetic examples. It does not enable uploads, remote URL fetching, configured model providers, third-party readers, or regional input. Vercel installs the pinned runtime dependencies declared in `pyproject.toml`. The local launcher continues to use the original server. Public requests do not require keys.
+
+Hosted AI review is off by default. To enable it, supply a dedicated, capped Vercel AI Gateway API key as the sensitive production variable `QIMAH_PUBLIC_REVIEW_BUDGET_KEY`. The service does not fall back to OIDC or another provider key. The review feature accepts only a language choice and sends only the five latest bundled national observations. It caches recent model output by language where possible; the indicator and report still work if the provider or key budget is unavailable.

@@ -11,6 +11,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
+from qimah import public_review
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "qimah-v2" / "web"
@@ -32,11 +33,14 @@ def public_html():
 
 
 async def index(request):
-    return HTMLResponse(public_html(), headers={"Cache-Control": "no-cache"})
+    body = public_html()
+    if public_review.available():
+        body = body.replace('data-qimah-mode="public"', 'data-qimah-mode="public" data-qimah-review="enabled"', 1)
+    return HTMLResponse(body, headers={"Cache-Control": "no-cache"})
 
 
 async def settings(request):
-    return JSONResponse({"mode": "public", "modelReady": False, "firecrawl": False, "crawl4ai": False})
+    return JSONResponse({"mode": "public", "modelReady": public_review.available(), "firecrawl": False, "crawl4ai": False})
 
 
 async def health(request):
@@ -74,6 +78,22 @@ def public_economics(body):
     return engine.economic_data(body)
 
 
+
+def public_model_review(body):
+    lang = body.get("lang")
+    if body.keys() != {"lang"} or not isinstance(lang, str) or lang not in LANGUAGES:
+        raise ValueError("Only the language can be selected.")
+    if not public_review.available():
+        raise public_review.ReviewUnavailable
+    trend = run_public_analysis("public")["result"]["connectivity_trends"]
+    evidence = {
+        "source": "ITU via World Bank WDI",
+        "scope": "Saudi Arabia national aggregates only",
+        "recent_observations": trend[-5:],
+    }
+    return public_review.review(lang, evidence)
+
+
 def endpoint(handler):
     async def run(request):
         try:
@@ -94,6 +114,8 @@ def endpoint(handler):
             if not isinstance(data, dict):
                 raise ValueError("Expected a JSON object.")
             return JSONResponse(await run_in_threadpool(handler, data))
+        except public_review.ReviewUnavailable:
+            return JSONResponse({"error": "AI review temporarily unavailable."}, status_code=503)
         except (TypeError, ValueError, OverflowError, RecursionError):
             return JSONResponse({"error": "This input is unavailable in public mode."}, status_code=422)
     return run
@@ -109,6 +131,7 @@ app = Starlette(routes=[
     Route("/api/sources", engine.metadata),
     Route("/api/analyze", endpoint(public_analysis), methods=["POST"]),
     Route("/api/factory", endpoint(public_factory), methods=["POST"]),
+    Route("/api/public-review", endpoint(public_model_review), methods=["POST"]),
     Route("/api/economics", endpoint(public_economics), methods=["POST"]),
 ])
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*.vercel.app", "localhost", "127.0.0.1", "testserver"])

@@ -38,3 +38,39 @@ def test_public_workflow_runs_real_bundled_data_and_separate_examples():
     assert mismatch["factory"]["metadata"]["status"] == "definition_conflict"
     assert not mismatch["factory"].get("product") and not mismatch["download"]["ar"]
     assert client.post("/api/economics", json={"customers": 2, "months": 3}).status_code == 200
+
+
+def test_public_ai_review_is_opt_in_and_accepts_no_private_payload(monkeypatch):
+    monkeypatch.delenv("QIMAH_PUBLIC_REVIEW_BUDGET_KEY", raising=False)
+    assert 'data-qimah-review="enabled"' not in client.get("/").text
+    assert client.post("/api/public-review", json={"lang": "en"}).status_code == 503
+    assert client.post("/api/public-review", json={"lang": "en", "prompt": "private"}).status_code == 422
+    assert client.post("/api/public-review", json={"lang": ["ar"]}).status_code == 422
+
+
+def test_public_model_uses_fixed_national_evidence_only_and_caches(monkeypatch):
+    from qimah import public_review
+
+    calls = []
+    reply = {k: ["Example review item"] for k in public_review.SECTIONS}
+    monkeypatch.setenv("QIMAH_PUBLIC_REVIEW_BUDGET_KEY", "test-only")
+    monkeypatch.setattr(public_review, "_cache", {})
+    monkeypatch.setattr(public_review, "_retry_at", {})
+
+    def fake_gateway(key, lang, evidence):
+        calls.append((lang, evidence))
+        assert key == "test-only"
+        return reply
+
+    monkeypatch.setattr(public_review, "gateway_review", fake_gateway)
+    assert 'data-qimah-review="enabled"' in client.get("/").text
+    assert client.get("/api/settings").json()["modelReady"]
+    first = client.post("/api/public-review", json={"lang": "en"}).json()
+    second = client.post("/api/public-review", json={"lang": "en"}).json()
+    assert first["review"] == reply and not first["cached"] and second["cached"]
+    lang, evidence = calls[0]
+    assert lang == "en" and len(calls) == 1
+    assert evidence["scope"] == "Saudi Arabia national aggregates only"
+    assert len(evidence["recent_observations"]) == 5
+    assert evidence["recent_observations"][-1]["fixed_broadband_per_100"] == 44.0706
+    assert "test-only" not in str(first)
