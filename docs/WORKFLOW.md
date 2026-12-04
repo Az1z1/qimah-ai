@@ -25,11 +25,11 @@ flowchart TD
 
 | Time | What to do | What it proves |
 |---|---|---|
-| 0–30 s | Open **Factory** and select **National benchmark → Try the national prototype**. Start at the decision card. | In 2024, the published ITU/WDI national indicator was **44.07 fixed broadband subscriptions per 100 people**. This supports a limited usability trial, not a regional choice, evidence of demand, or approval to launch. |
+| 0–30 s | Open **Factory** and select **Try the national prototype**. Start at the decision card. | In 2024, the published ITU/WDI national indicator was **44.07 fixed broadband subscriptions per 100 people**. This supports a limited usability trial, not a regional choice, evidence of demand, or approval to launch. |
 | 30–65 s | Switch to **Traffic walkthrough · synthetic data**, run it, and show the correction note and trace. | The candidate rows start with Riyadh and Makkah in 2025 and Eastern in 2024. Review excludes the unmatched 2024 row, rebuilds once, and verifies the 2025 pair. The decision remains **Needs evidence**. |
 | 65–90 s | Choose **Regional benchmark · authorized data** and run without the rights declaration. | The decision is **Blocked**. The trace ends at Governance; there is no chart or export. |
 
-**Optional metadata demo (15 seconds):** Select **Metric definition mismatch · synthetic example**. Both rows are from 2025, but one describes individuals using the internet and the other describes households with internet access. The trace ends at Metadata with no chart or download.
+**Optional metadata demo (15 seconds):** Under **Change source or try examples**, select **Metric definition mismatch · synthetic example**. Both rows are from 2025, but one describes individuals using the internet and the other describes households with internet access. The trace ends at Metadata with no chart or download.
 
 The traffic walkthrough poses one question: **where could we test a digital traffic service?** An actual answer would require a service owner, authorized regional service-channel totals, and a comparable connectivity measure. No agency provided the synthetic data. To evaluate actual usefulness later, compare task time and traceability with one real team doing the same task manually.
 
@@ -66,3 +66,18 @@ makkah,2025,people_using,Teaching fixture,SIM-MAK
 ~~~
 
 Use **people_using** for the percentage of individuals who use the internet, or **households_connected** for the percentage of households with internet access. Choose one definition for a run. For real data use the actual publisher and a public reference or non-sensitive ID. Each region and year must match a measurement row. Missing, duplicate, unmatched, unsupported, or incompatible cards stop the build. The agent does not fetch sources, independently verify methods, or declare reuse rights. National mode reads the bundled ITU/WDI manifest.
+
+## Interaction checks
+
+- **Choose:** the national action is visible without scrolling on the tested phone viewport. **Use your data** switches to authorized aggregates and focuses the source ID; synthetic examples are grouped and labeled.
+- **Analyze:** the active step and busy state reflect the real request, without a progress percentage. Changing inputs removes stale output. Review the actual agent trace after the server responds.
+- **Decide:** the result receives keyboard focus. Use the accessible data table, open the limited pilot plan for eligible national results, or review inputs when the run stops. Regional and synthetic results cannot be exported.
+- Check both Arabic RTL and English LTR at 390 px (touch, reduced motion) and 1365 px, plus overflow checks at 320, 768, and 1024 px. Verify all seven tabs are visible and reachable on phones and desktop; the phone navigation does not require sideways scrolling. GitHub Actions runs the Python tests and the browser smoke test.
+
+For local browser verification, start the application, then run:
+
+```sh
+python -m pip install -r requirements-browser.txt
+python -m playwright install chromium --only-shell
+python scripts/check_factory_ui.py
+```
