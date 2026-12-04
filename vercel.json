@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "public_web.py": {
+      "includeFiles": "{qimah/**,qimah-v2/server.py,qimah-v2/web/**,assets/logo.svg,assets/QIMAH-Logo.png,data/**}"
+    }
+  }
+}

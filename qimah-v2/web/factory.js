@@ -1,5 +1,5 @@
 export function render(g) {
-  const {l,region,field}=g;
+  const {l,region,field,hosted}=g;
   const title=l("هل بياناتك تكفي لتجربة الفكرة؟","Is your data ready for a pilot?");
   const opts=(items)=>items.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   const kinds=[["interview",l("مقابلة استكشافية","Discovery interview")],["usability",l("اختبار استخدام","Usability test")],["budget",l("إشارة ميزانية موثقة","Documented budget signal")],["pilot",l("اهتمام مكتوب بالتجربة","Written pilot interest")]];
@@ -10,7 +10,7 @@ export function render(g) {
     <header class="factory-mast">
       <div><span class="eyebrow">QIMAH / ${l("مصنع منتجات البيانات","Data product factory")}</span>
       <h1 id="factory-title">${title}</h1>
-      <p>${l("جرّب مؤشرًا سعوديًا منشورًا، أو افحص بيانات مجمّعة مصرّحًا باستخدامها قبل بناء نموذج أولي.","Try a published Saudi indicator, or check authorized aggregates before building a prototype.")}</p></div>
+      <p>${hosted?l("جرّب مؤشرًا سعوديًا منشورًا، أو شغّل مثالًا يوضح كيف يفحص قيمة البيانات قبل بناء النموذج.","Try a published Saudi indicator or run a walkthrough showing how QIMAH checks data before building a prototype."):l("جرّب مؤشرًا سعوديًا منشورًا، أو افحص بيانات مجمّعة مصرّحًا باستخدامها قبل بناء نموذج أولي.","Try a published Saudi indicator, or check authorized aggregates before building a prototype.")}</p></div>
       <div class="factory-seal" aria-hidden="true"><img src="/assets/logo.svg" width="48" height="48" alt=""></div>
     </header>
     <ol class="factory-steps" aria-label="${stepState}">${labels.map((x,i)=>`<li data-flow-step="${i+1}" ${i===0?'aria-current="step"':''}><b>0${i+1}</b><span>${x}</span></li>`).join("")}</ol>
@@ -23,10 +23,10 @@ export function render(g) {
     <div class="factory-source-intro"><p id="factory-scope-copy"></p></div>
     <div class="factory-command"><button type="submit" id="factory-build" class="primary">${l("جرّب النموذج الوطني","Try the national prototype")}</button>
     <span class="muted">${l("بدون مفاتيح API أو مشاركة بيانات.","No API keys or external data sharing.")}</span></div>
-    <div class="factory-alternatives"><button type="button" class="ghost" id="factory-use-data">${l("استخدم بياناتك","Use your data")}</button>
+    <div class="factory-alternatives"><button type="button" class="ghost" id="factory-use-data" ${hosted?"hidden":""}>${l("استخدم بياناتك","Use your data")}</button>
     <details class="factory-scope-choices"><summary>${l("تغيير المصدر أو تجربة الأمثلة","Change source or try examples")}</summary>
     ${field(l("نطاق النموذج","Prototype scope"),`<select name="scope">
-      <optgroup label="${l("مصادر التحليل","Analysis sources")}">${opts([["national",l("المرصد الوطني • بيانات ITU المنشورة","National benchmark • published ITU data")],["regional",l("مقارنة المناطق • بيانات مصرّح بها","Regional benchmark • authorized data")]])}</optgroup>
+      <optgroup label="${l("مصادر التحليل","Analysis sources")}">${opts([["national",l("المرصد الوطني • بيانات ITU المنشورة","National benchmark • published ITU data")],...(!hosted?[["regional",l("مقارنة المناطق • بيانات مصرّح بها","Regional benchmark • authorized data")]]:[])])}</optgroup>
       <optgroup label="${l("أمثلة توضيحية ببيانات اصطناعية","Walkthroughs with synthetic data")}">${opts([["traffic_demo",l("مثال المرور • بيانات اصطناعية","Traffic walkthrough • synthetic data")],["metadata_demo",l("اختلاف تعريف المؤشر • مثال اصطناعي","Metric definition mismatch • synthetic example")]])}</optgroup>
     </select>`)}</details></div>
     <div id="regional-fields" hidden>
@@ -39,7 +39,7 @@ export function render(g) {
     <label class="choice"><input name="permission" type="checkbox">${l("تحققت من الحق في الاستخدام المحلي ومن تجانس تعريف المؤشر","I checked internal-use rights and the indicator definition")}</label></div>
     <p id="factory-status" class="factory-status" role="status" aria-live="polite"></p>
     </article>
-    <details class="block factory-options"><summary>${l("أدلة الطلب والجدوى (اختياري)","Demand evidence and economics (optional)")}</summary>
+    <details class="block factory-options" ${hosted?"hidden":""}><summary>${l("أدلة الطلب والجدوى (اختياري)","Demand evidence and economics (optional)")}</summary>
     <div class="detail-line"><h3>${l("أدلة الطلب","Demand evidence")}</h3>
     <p class="muted">${l("توجه تنظيمي أو استخدام الإنترنت يعطي سياقًا، لكنه لا يثبت وجود عميل. سجّل ملاحظات اختبارك بمعرّفات مجهولة الهوية فقط.","Policy and internet usage provide context, not proof of a buyer. Record your own fieldwork using anonymous reference IDs only.")}</p>
     <div class="formgrid">${field(l("النوع","Type"),`<select id="signal-kind">${opts(kinds)}</select>`)}${field(l("المعرّف","Anonymized ID"),'<input id="signal-ref" placeholder="EVID-001" maxlength="32" autocomplete="off">')}${field(l("التاريخ","Date"),'<input id="signal-date" type="date">')}</div>
@@ -294,7 +294,7 @@ export function connect(g) {
     mem.pending=true;mem.result=null;mem.dirty=false;mem.feedback=null;
     mem.refresh();
     try{
-      const result=await api("factory",{scope,scenario,signals:mem.signals,...(regional?{regional_csv:f.get("regional_csv").replace(/^\uFEFF/,""),metadata_csv:f.get("metadata_csv").replace(/^\uFEFF/,""),source_id:f.get("source_id"),rights:f.get("rights"),permission_confirmed:f.has("permission")}:{})});
+      const result=await api("factory",g.hosted?{scope}:{scope,scenario,signals:mem.signals,...(regional?{regional_csv:f.get("regional_csv").replace(/^\uFEFF/,""),metadata_csv:f.get("metadata_csv").replace(/^\uFEFF/,""),source_id:f.get("source_id"),rights:f.get("rights"),permission_confirmed:f.has("permission")}:{})});
       if(revision!==mem.revision)return;
       mem.result=result;
       mem.feedback=result.factory.product?"success":result.factory.decision==="blocked"?"blocked":"needs_evidence";
