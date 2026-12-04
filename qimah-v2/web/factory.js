@@ -225,6 +225,13 @@ export function connect(g) {
     ${canTrial?`<button type="button" id="factory-open-pilot" class="primary">${l("خطّط لتجربة محدودة","Plan a limited pilot")}</button>`:""}
     ${!product?`<button type="button" id="factory-fix" class="ghost">${l("راجع المدخلات","Review inputs")}</button>`:""}</div>
     </article>
+    ${g.hostedReview&&canTrial?`<section class="block section-gap" aria-labelledby="ai-review-title">
+      <div class="card-top">AI / ${l("مراجعة اختيارية","OPTIONAL REVIEW")}</div>
+      <h2 id="ai-review-title">${l("راجع المؤشر بالذكاء الاصطناعي","Review the indicator with AI")}</h2>
+      <p>${l("يراجع النموذج أحدث خمس سنوات من المؤشرات الوطنية المنشورة فقط. ما يستلم ملفات أو أسئلة خاصة، ومقترحاته ليست قرارًا رسميًا.","The model reviews the latest five years of published national indicators only. It receives no private questions or files, and its suggestions are not official decisions.")}</p>
+      <div class="actions"><button id="ai-review-button" class="ghost" type="button">${l("اعرض مراجعة الذكاء الاصطناعي","Show AI review")}</button></div>
+      <p class="note" id="ai-review-status" role="status"></p><div id="ai-review-output"></div>
+    </section>`:""}
     ${measure?`<details id="factory-pilot" class="block factory-disclosure"><summary>${canTrial?l("خطة تجربة محدودة","Limited pilot plan"):l("قياس استخدام النموذج • بعد المراجعة","Measure usage after review")}</summary>
       ${canTrial?`<dl class="factory-pilot-plan"><div><dt>${l("المهمة","Task")}</dt><dd>${l("خلّ فريقًا واحدًا يعد موجزًا لنفس المؤشر بالطريقة المعتادة ثم بالنموذج.","Ask one team to prepare the same indicator brief using its usual process and then the prototype.")}</dd></div>
       <div><dt>${l("مؤشرات النجاح","Success measures")}</dt><dd>${l("اتفق على الهدف قبل البدء: وقت أقل، وإمكانية تتبّع الأرقام إلى مصادرها. سجّل القياس أدناه.","Agree targets upfront: less time and traceable figures. Record the measurements below.")}</dd></div>
@@ -239,6 +246,23 @@ export function connect(g) {
       <p>${Object.entries(v.market.counts).map(([k,val])=>`${kinds[k]}: ${val}`).join(" · ")}</p></div>
       ${product?`<div class="factory-scenario detail-line"><h3>${l("سيناريو الجدوى الافتراضي","Illustrative economics")}</h3><p>${l("النموذج المقترح: ترخيص التحليل والدعم، لا بيع البيانات الخام. الأرقام التالية افتراضات فقط، وليست إيرادات فعلية.","Proposed model: license analytics and support rather than reselling raw data. These are assumptions, not actual revenue.")}</p><p>${l("صافي الفترة المفترض","Illustrative period net")}: <strong><bdi>${month(product.economics.profit)} SAR</bdi></strong></p></div>`:""}
     </details>`;
+    const ai=$("#ai-review-button");
+    if(ai)ai.onclick=async()=>{
+      const message=$("#ai-review-status"), target=$("#ai-review-output"), revision=mem.revision;
+      ai.disabled=true;
+      message.textContent=l("جارٍ جلب المراجعة…","Fetching the review…");
+      try{
+        const data=await api("public-review",{lang});
+        if(!ai.isConnected||mem.revision!==revision)return;
+        const groups=[["observations",l("ملاحظات","Observations")],["candidate_services",l("فرضيات للاختبار","Hypotheses to test")],["evidence_gaps",l("أدلة ناقصة","Evidence gaps")]];
+        target.innerHTML=`<p class="note">${esc(data.model)} · <bdi>${esc(data.generated_at.slice(0,16).replace("T"," "))} UTC</bdi>${data.cached?" · "+l("مراجعة محفوظة مؤخرًا","Recent cached review"):""}</p><div class="grid three detail-line">${groups.map(([k,title])=>`<article class="block"><h3>${title}</h3><ul>${data.review[k].map(text=>`<li>${esc(text)}</li>`).join("")}</ul></article>`).join("")}</div>`;
+        message.textContent=l("المراجعة متوفرة أدناه.","Review available below.");
+      }catch{
+        if(ai.isConnected)message.textContent=l("المراجعة غير متاحة حاليًا. نتيجة المؤشر وتقريره ما زالت تعمل.","AI review is temporarily unavailable. The benchmark and report still work.");
+      }finally{
+        if(ai.isConnected)ai.disabled=false;
+      }
+    };
     if($("#factory-open-pilot"))$("#factory-open-pilot").onclick=()=>{
       const panel=$("#factory-pilot");panel.open=true;panel.querySelector("summary").focus();
     };
