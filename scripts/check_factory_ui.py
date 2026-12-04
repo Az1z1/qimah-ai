@@ -108,4 +108,16 @@ if __name__ == "__main__":
         for locale in ("ar", "en"):
             for phone in (True, False):
                 check(browser, locale, phone, args.screenshots)
+        for width in (320, 768, 1024):
+            for locale in ("ar", "en"):
+                page = browser.new_page(viewport={"width": width, "height": 844})
+                page.goto(f"{URL}/#factory")
+                if locale == "en":
+                    page.locator("#lang").click()
+                assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), (width, locale, "start")
+                page.locator("#factory-build").click()
+                expect(page.locator(".factory-board")).to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), (width, locale, "decision")
+                page.close()
+            print(f"{width}px: no page-level overflow in either language")
         browser.close()
