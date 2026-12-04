@@ -94,6 +94,31 @@ def check(factory, locale, phone, output):
     page.close()
 
 
+def check_navigation(browser, locale, phone, output):
+    page = browser.new_page(viewport=MOBILE if phone else {"width": 1365, "height": 900},
+                            is_mobile=phone, has_touch=phone)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(f"{URL}/#factory")
+    if locale == "en":
+        page.locator("#lang").click()
+    expect(page.locator("#nav a")).to_have_count(7)
+    for tab in ("overview", "sources", "lab", "economics", "report", "settings", "factory"):
+        link = page.locator(f'#nav a[href="#{tab}"]')
+        expect(link).to_be_in_viewport(ratio=1)
+        if phone:
+            assert link.bounding_box()["height"] >= 44
+        link.click()
+        expect(page.locator(f'#nav a[href="#{tab}"]')).to_have_attribute("aria-current", "page")
+        expect(page.locator("main h1")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), (locale, phone, tab)
+    assert not errors, errors
+    if output:
+        page.screenshot(path=output / f"{locale}-{'phone' if phone else 'desktop'}-all-tabs.png")
+    print(f"{locale.upper()} {'phone' if phone else 'desktop'}: all seven tabs visible and reachable")
+    page.close()
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=URL)
@@ -108,6 +133,7 @@ if __name__ == "__main__":
         for locale in ("ar", "en"):
             for phone in (True, False):
                 check(browser, locale, phone, args.screenshots)
+                check_navigation(browser, locale, phone, args.screenshots)
         for width in (320, 768, 1024):
             for locale in ("ar", "en"):
                 page = browser.new_page(viewport={"width": width, "height": 844})

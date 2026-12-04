@@ -72,7 +72,7 @@ Use **people_using** for the percentage of individuals who use the internet, or 
 - **Choose:** the national action is visible without scrolling on the tested phone viewport. **Use your data** switches to authorized aggregates and focuses the source ID; synthetic examples are grouped and labeled.
 - **Analyze:** the active step and busy state reflect the real request, without a progress percentage. Changing inputs removes stale output. Review the actual agent trace after the server responds.
 - **Decide:** the result receives keyboard focus. Use the accessible data table, open the limited pilot plan for eligible national results, or review inputs when the run stops. Regional and synthetic results cannot be exported.
-- Check both Arabic RTL and English LTR at 390 px (touch, reduced motion) and 1365 px, plus overflow checks at 320, 768, and 1024 px. GitHub Actions runs the Python tests and the browser smoke test.
+- Check both Arabic RTL and English LTR at 390 px (touch, reduced motion) and 1365 px, plus overflow checks at 320, 768, and 1024 px. Verify all seven tabs are visible and reachable on phones and desktop; the phone navigation does not require sideways scrolling. GitHub Actions runs the Python tests and the browser smoke test.
 
 For local browser verification, start the application, then run:
 

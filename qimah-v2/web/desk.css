@@ -110,3 +110,13 @@
   .factory-input-head{gap:6px 14px}
   .factory-alternatives #factory-use-data{width:auto}
 }
+
+/* Keep every destination visible at phone sizes instead of hiding links in a horizontal strip. */
+@media(max-width:600px){
+  .bar nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-block:0 8px;overflow:visible}
+  .bar nav a{display:grid;place-items:center;min-height:44px;padding:5px 3px;border:1px solid transparent;border-radius:8px;text-align:center;white-space:normal;line-height:1.2;font-size:.81rem;overflow-wrap:anywhere}
+  .bar nav a:hover,.bar nav a[aria-current=page]{background:#eeeefd;border-color:#d9d6fb;color:#292480}
+  .locale{min-height:44px}
+  .workspace .tablebox table{white-space:normal}
+  .workspace .tablebox :is(th,td){overflow-wrap:anywhere}
+}
