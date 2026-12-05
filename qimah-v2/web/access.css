@@ -1,0 +1,18 @@
+.access-preview h2{font-size:clamp(1.35rem,2.9vw,2rem);line-height:1.45;margin:.85rem 0}
+.access-preview .frame-inner{padding:clamp(1.05rem,4vw,2rem)}
+.access-preview .frame-inner p,.access-brief p{line-height:1.8}
+#access-case{scroll-margin-top:7rem}
+.access-controls{display:grid;grid-template-columns:minmax(10rem,1fr) auto;align-items:end;gap:1rem}
+.access-controls small{grid-column:1/-1}
+.access-controls button{align-self:end}
+.access-brief{border-inline-start:4px solid #4f46e5;scroll-margin-top:7rem}
+.access-evidence{align-items:center}
+.access-map{min-width:0;margin:0}
+.access-map svg{display:block;max-width:100%;width:100%;max-height:20rem;border-radius:.9rem;background:#eff4ff}
+.access-map figcaption{font-size:.9rem;margin-top:.65rem}
+.access-stop rect{fill:#3430a7}.access-site circle{fill:#075c79}
+.access-map text{fill:#fff;stroke:none;direction:ltr;text-anchor:middle;font:700 11px system-ui}
+.access-links{stroke:#4f46e5;stroke-width:2.7;stroke-dasharray:6 4}
+.access-secondary summary,.access-evidence summary{cursor:pointer;font-weight:700}
+@media(max-width:580px){.access-controls{grid-template-columns:minmax(0,1fr)}.access-controls button{justify-content:center;width:100%}}
+@media(min-width:961px) and (max-width:1120px){.bar nav{gap:9px}.bar nav a{font-size:.88rem}}

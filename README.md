@@ -2,11 +2,15 @@
 
 # QIMAH AI
 
-**Turn available data into a product you can test.** QIMAH is a local data product factory. Its first prototype benchmarks digital readiness for teams planning public services.
+**Find opportunities that do not appear in a single source.** QIMAH helps data teams connect evidence and decide which product or service is worth testing. The primary walkthrough screens a shuttle opportunity from two fictional inventories; the separate national benchmark uses published connectivity data.
+
+## Try the first workflow
+
+Open [QIMAH](https://qimah-ai.vercel.app/), choose **Discover an opportunity**, then link the fictional transit and health inventories. Inspect the ranked candidate and change the threshold to see how the result responds. The calculation is real; all locations are synthetic. See the [transit × health workflow and limits](docs/TRANSIT_HEALTH_USE_CASE.md).
 
 ## Project overview
 
-QIMAH takes a proposed data product through six stages: **discovery → market evidence → governance → metadata → prototype → verification**.
+The separate prototype-validation workflow takes a proposed data product through six stages: **discovery → market evidence → governance → metadata → prototype → verification**.
 
 ### Problem Statement
 

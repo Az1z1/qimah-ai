@@ -10,7 +10,7 @@ def check(browser, url, mobile, english):
     page.set_default_timeout(20000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
+    response = page.goto(url.split("#", 1)[0] + "#factory", wait_until="domcontentloaded", timeout=60000)
     assert response.ok
     expect(page.locator("html")).to_have_attribute("data-qimah-mode", "public")
     if english:
