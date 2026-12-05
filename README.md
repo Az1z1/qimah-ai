@@ -2,80 +2,51 @@
 
 # QIMAH AI
 
-**Find opportunities that do not appear in a single source.** QIMAH helps data teams connect evidence and decide which product or service is worth testing. The primary walkthrough screens a shuttle opportunity from two fictional inventories; the separate national benchmark uses published connectivity data.
+**Discover what two datasets can reveal together.** QIMAH is a bilingual web app for finding and testing data-driven opportunities. The landing page introduces the idea; the discovery workspace lets you reproduce a result, see why it changed, and identify the next test.
 
-## Try the first workflow
+[Open QIMAH](https://qimah-ai.vercel.app/) · [Transit × health walkthrough](docs/TRANSIT_HEALTH_USE_CASE.md) · [Workflow and demo](docs/WORKFLOW.md) · [Data sources](docs/DATA_SOURCES.md)
 
-Open [QIMAH](https://qimah-ai.vercel.app/), choose **Discover an opportunity**, then link the fictional transit and health inventories. Inspect the ranked candidate and change the threshold to see how the result responds. The calculation is real; all locations are synthetic. See the [transit × health workflow and limits](docs/TRANSIT_HEALTH_USE_CASE.md).
+## Problem Statement
 
-## Project overview
+A team can have access to several datasets and still not know **what useful product or service becomes possible when those datasets are connected**. To decide whether an opportunity is worth testing, the team needs to see which data produced the result, what assumptions change it, and what evidence or permissions are still missing.
 
-The separate prototype-validation workflow takes a proposed data product through six stages: **discovery → market evidence → governance → metadata → prototype → verification**.
+QIMAH connects data that a team is authorized to use, surfaces candidate products or services, and shows the evidence and next test for each. Potential value can mean a better service, lower cost, or revenue if a buyer and willingness to pay are independently validated. A candidate is not a recommendation to launch.
 
-### Problem Statement
+## What works today
 
-A government team may have access to several datasets and still face a practical question: **Which data product is worth piloting, and what evidence would justify that decision?** To answer it, the team needs to establish what the datasets can support, what their reuse terms allow, and what still needs to be tested with intended users. Without that groundwork, it is difficult to tell which ideas are ready for a pilot and which need more evidence.
+| Experience | What you can do | Evidence boundary |
+|---|---|---|
+| **Discover an opportunity** | Link transit stops and health facilities, change the screening threshold, and inspect the matched rows behind the ranking. | The browser reruns a real calculation on fictional locations. It does not use agency records, actual walking routes, or patient data. |
+| **National benchmark** | Run the Python/LangGraph factory on bundled ITU/WDI connectivity indicators and download the HTML output for the bundled national benchmark. | Published national data provides context. It does not rank regions or establish demand. |
+| **Factory guardrails** | Try the synthetic traffic correction and metadata mismatch examples. The local workspace also accepts authorized regional aggregates. | Local regional input is not enabled on the public deployment. Synthetic and regional results are not exportable. Governance checks declared rights, not independent permission. |
 
-QIMAH gives data offices and digital-service teams a repeatable way to make that call, starting with a prototype that helps them evaluate where to pilot a digital service.
-
-### What works today
-
-The national prototype compares fixed broadband subscriptions over time using published ITU data distributed by the World Bank. It does **not** rank regions from national totals. The optional regional view compares regions within a shared year only when the user supplies authorized aggregates and compatible source metadata. A separate synthetic traffic walkthrough demonstrates the review and correction loop without claiming a real pilot recommendation. QIMAH compares declared definitions; it does not independently verify permission, declarations, or measurement methodology.
+The public discovery workflow needs no account or model API key. No agency systems are connected, and public model review is not enabled.
 
 ### Intended users
 
-- **Government teams** can use the benchmark to screen a potential pilot and see which evidence is missing before making a decision.
-- **Private-sector teams** could use data they are authorized to access to test a service or solution for a defined customer.
-- **SDAIA relevance:** the published [Data Monetization track](https://dgp.sdaia.gov.sa/wps/portal/pdp/services/dataregulatorysandbox/) focuses on assessing economic value, prioritizing use cases, and testing data-driven products and revenue models. QIMAH could give teams a common process and evidence trail for those tests. It does not assume SDAIA holds all relevant datasets or that any dataset is available to companies, and it does not claim SDAIA demand, endorsement, eligibility, funding, or acceptance.
+- **Government and data offices:** find candidate service opportunities, see what evidence supports them, and decide what to validate before proposing a pilot.
+- **Private-sector and innovation teams:** screen a product or service using data they are authorized to use; verify a buyer and an operating model independently.
+- **SDAIA alignment:** the [Data Regulatory Sandbox](https://dgp.sdaia.gov.sa/wps/portal/pdp/services/dataregulatorysandbox/) is strategic context for testing data products and services. QIMAH is an independent project, not an integration, endorsement, or claim of eligibility or acceptance.
 
-A possible business model is licensing the analytics software and support, not reselling raw data. The calculator uses user-supplied assumptions; it is not a revenue forecast or evidence of willingness to pay.
+A possible business model is licensing analysis software and support, not reselling raw data. The economics worksheet illustrates user-provided assumptions, not forecast revenue or willingness to pay.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  UI["Bilingual local workspace"] --> API["Starlette local API"]
-  DATA["Bundled ITU/WDI or authorized aggregate CSV"] --> API
-  EVIDENCE["Anonymized evidence references and business assumptions"] --> API
-  API --> GRAPH["LangGraph factory with bounded review"]
-  GRAPH --> PRODUCT["Benchmark prototype and technical checks"]
-  PRODUCT --> TRIAL["Pilot measurement worksheet"]
-  PRODUCT --> HTML["Offline HTML: public benchmark only"]
-  API --> CONTEXT["Separate source explorer and evidence brief"]
-```
+[![QIMAH runtime architecture. The browser ranks a fictional transit and health scenario; a separate Python and LangGraph service runs the national benchmark.](assets/qimah-discovery-architecture.svg)](assets/qimah-discovery-architecture.svg)
 
-### Proposed national architecture
+1. **Browser discovery:** the bilingual interface runs deterministic JavaScript against two bundled fictional inventories. It performs nearest-stop matching and ranking locally, then displays the candidate and matched rows. It does not call the factory or a model provider.
+2. **National benchmark:** the interface calls the restricted Python service. The LangGraph factory checks governance and source metadata, builds a benchmark, verifies it, and returns a decision, trace, and eligible public HTML export. In the local runtime only, teams can provide authorized regional aggregates and source cards.
+3. **Proposal only:** connections to agency systems and a live service pilot would require agreements, compatible definitions, and separately validated reuse rights. Neither is part of today's deployment.
 
-This is a **proposed design**. The diagram above shows the application that runs today. The diagram below shows a possible future setup in which agencies share approved data and a government data office reviews results. No agency is connected or confirmed as a partner.
+## User workflow
 
-![Proposed QIMAH architecture: potential agencies feed governed intake, agent analysis, and a decision dashboard.](assets/qimah-national-architecture.svg)
+[![QIMAH workflow. Inspect inputs, link records, change the threshold, inspect evidence, and decide what to test next.](assets/qimah-discovery-workflow.svg)](assets/qimah-discovery-workflow.svg)
 
-<details>
-<summary>Text diagram</summary>
+Open the discovery scenario, link the two inventories, and change the threshold. Check the matched rows to see why the result changed before choosing a next test. If no stop qualifies, the result is **no candidate**, not an invented alternative. See the [90-second walkthrough and factory decision gates](docs/WORKFLOW.md).
 
-```mermaid
-flowchart TB
-  subgraph Sources["Potential government and public-data inputs"]
-    direction LR
-    A["Service delivery<br/>Digital Government Authority (DGA)<br/>Ministry of Health"]
-    B["Mobility and commerce<br/>General Department of Traffic (Moroor)<br/>Ministry of Transport and Logistic Services<br/>Ministry of Commerce"]
-    C["Population and connectivity<br/>General Authority for Statistics (GASTAT)<br/>Communications, Space and Technology Commission (CST)"]
-  end
-  A --> R["Published or explicitly authorized aggregates<br/>Source, allowed purpose, geography and period"]
-  B --> R
-  C --> R
-  R --> F["QIMAH multi-agent factory<br/>Discover, assess evidence, check rights, build and verify"]
-  F --> E["Evidence and gaps<br/>Opportunity, feasibility and constraints"]
-  F --> P["Prototype and pilot results<br/>Technical checks and measured outcomes"]
-  E --> D["Proposed decision dashboard<br/>SDAIA or the responsible government data office"]
-  P --> D
-  D --> G["Government teams: prioritize, defer or run a pilot"]
-  D -. "If permitted for the intended use" .-> H["Private sector: approved outputs only"]
-  classDef primary fill:#dcdafe,stroke:#4338ca,color:#172256
-  class F,D primary
-```
+### Proposed national data collaboration
 
-</details>
+The examples below illustrate possible inputs for a later pilot. **None of these organizations is connected or confirmed as a partner.** The [concept diagram](assets/qimah-national-architecture.svg) is not the system that runs today.
 
 | Potential participant | Example contribution to evaluate |
 |---|---|
@@ -87,9 +58,11 @@ flowchart TB
 | General Authority for Statistics (GASTAT) | Published or permitted population denominators and geographic definitions to check comparability. [GASTAT](https://www.stats.gov.sa/en) |
 | Communications, Space and Technology Commission (CST) | Published internet-use context; reuse rights must be verified for any extract. [Saudi Internet dashboard](https://www.cst.gov.sa/en/knowledge-center/reports/saudi-internet-25-dashboard) |
 
-**Example pilot:** An authorized team could evaluate a digital traffic service using regional service-channel totals from Moroor, digital-service criteria from DGA, and comparable regional population and connectivity context. In this proposed pilot, the team would first check that periods and definitions match and that each source permits the intended use. Those checks must happen before drawing a conclusion. SDAIA is a potential review audience, not an assumed owner of all the inputs. Any future exchange would use approved channels and the applicable [data-sharing policy](https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/DataSharingPolicy1). The current working prototype still uses public ITU/World Bank data or user-supplied authorized aggregates, with no agency systems connected.
+**Example pilot:** A service owner could combine legally reusable transport coverage and health service accessibility aggregates to test whether a shuttle improves access. Validate the pedestrian network, facility hours and intended riders before any live trial. Compare time to access, completed trips and cost per trip against a baseline; confirm a paying customer separately for any revenue claim. For a real data exchange, review the [applicable data-sharing policy](https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/DataSharingPolicy1) and authorized purpose first.
 
 ## Agents and their roles
+
+These stages belong to the benchmark factory, not the JavaScript discovery exercise.
 
 | Agent | Responsibility |
 |---|---|
@@ -108,17 +81,17 @@ QIMAH implements **Reflection / Self-Critique** as a bounded, deterministic revi
 
 | Layer | Technology | What it does |
 |---|---|---|
-| Frontend | Native HTML, CSS, and JavaScript | English/Arabic interface, benchmark charts, and pilot worksheet. |
+| Frontend | Native HTML, CSS, and JavaScript | Arabic RTL and English LTR interface, client-side matching and ranking, benchmark charts, and pilot worksheet. |
 | API and local runtime | Python 3.13, Starlette, and Uvicorn | Serve the website and local JSON API. |
 | Agent orchestration | LangGraph | Routes six specialist stages and a bounded review-and-rebuild loop after the governance decision. |
 | Data and validation | Pandas, Pydantic, and openpyxl | Profile tabular data, validate requests, and read spreadsheets. |
-| Testing and delivery | pytest, Git pre-push hook, and GitHub Actions | Test the committed snapshot before push and run the suite on GitHub. |
+| Testing and delivery | pytest, Playwright, Git pre-push hook, and GitHub Actions | Test the committed snapshot before push and run the suite on GitHub. |
 | Optional model review | Groq or local Ollama | Review only the bundled public indicators when explicitly requested. |
 | Optional reference readers | Firecrawl or local Crawl4AI | Read one public page after explicit choice, outside the factory workflow. |
 
 ## Decision workspace
 
-The interface follows **Choose → Analyze → Decide**. Published national evidence is the default, authorized local aggregates are a separate entry, and synthetic walkthroughs are labeled as such. The result puts the outcome and next step ahead of the evidence chart, data table, and expandable agent trace. The national limited-pilot plan proposes a task to test and measures to collect; it is not approval to launch. The workspace uses responsive CSS, HTML/SVG charts, and reduced-motion-aware feedback without introducing a frontend framework or CDN dependency. See [interaction checks](docs/WORKFLOW.md#interaction-checks).
+Discovery puts the candidate, matching rule, evidence and next test in one journey. The separate benchmark factory follows **Choose → Analyze → Decide**; its default is published national evidence. Authorized local aggregates are a separate entry, and fictional walkthroughs are clearly labeled. The result puts the outcome and next step ahead of the evidence chart, data table, and expandable agent trace. The national limited-pilot plan proposes a task to test and measures to collect; it is not approval to launch. The workspace uses responsive CSS, HTML/SVG charts, and reduced-motion-aware feedback without introducing a frontend framework or CDN dependency. See [interaction checks](docs/WORKFLOW.md#interaction-checks).
 
 The core workflow does not require an API key, hosted model, or optional reader. The bundled ITU indicators distributed by the World Bank are a data source, not a software dependency.
 
@@ -158,7 +131,7 @@ No API keys are needed for the main workflow. For optional integrations, copy `.
 .\Run-Qimah-V2.cmd
 ```
 
-Open `http://127.0.0.1:8502/#factory` and choose **Try the national prototype**. Use **Use your data** for authorized aggregates or **Change source or try examples** for synthetic walkthroughs. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
+Open `http://127.0.0.1:8502/` and choose **Discover an opportunity**. For the separate benchmark, open **Factory** and choose **Try the national prototype**. Use **Use your data** for authorized aggregates or **Change source or try examples** for synthetic walkthroughs. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
 
 ### Development and checks
 
@@ -180,7 +153,7 @@ Use a feature branch, smoke-test the affected browser flow, run the local tests,
 
 ### Public web deployment
 
-The root `public_web.py` is the restricted Vercel entrypoint. It serves the same bilingual interface and runs the existing Python workflow against bundled public indicators and synthetic examples. It does not enable uploads, remote URL fetching, configured model providers, third-party readers, or regional input. Vercel installs the pinned runtime dependencies declared in `pyproject.toml`. The local launcher continues to use the original server. Public requests do not require keys.
+The root `public_web.py` is the restricted Vercel entrypoint. It serves the bilingual interface, including the client-side discovery scenario, and runs the Python workflow against bundled public indicators and supported synthetic factory examples. It does not enable uploads, remote URL fetching, configured model providers, third-party readers, or regional input. Vercel installs the pinned runtime dependencies declared in `pyproject.toml`. The local launcher continues to use the original server. Public requests do not require keys.
 
 ## License
 

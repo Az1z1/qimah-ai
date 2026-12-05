@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 518" width="800" height="518" role="img" aria-labelledby="diagram-title diagram-description" xml:lang="en">
+<title id="diagram-title">QIMAH discovery workflow</title>
+<desc id="diagram-description">Discover the fictional scenario, adjust its distance threshold, inspect the result and evidence, and identify the next test. Validate with authorized data before making a real pilot decision.</desc>
+<defs>
+  <pattern id="drafting" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#2b3850" stroke-width="1"/></pattern>
+  <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="m0 0 6 3-6 3" fill="#8096b7"/></marker>
+</defs>
+<style>
+.t{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.m{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:1.6px}
+.dot{transform-box:fill-box;transform-origin:center}
+.pulse{animation:send 4s cubic-bezier(.27,.12,.35,1) 1}
+@keyframes send{0%,8%{opacity:0;transform:translateX(0)}15%{opacity:1}64%,100%{opacity:0;transform:translateX(46px)}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>
+<rect width="800" height="518" rx="15" fill="#101a32"/>
+<path d="M578 0h207q15 0 15 15v132H578Z" fill="url(#drafting)" opacity=".56"/>
+<path d="M32 34h16m-8-8v16" stroke="#83dbce" stroke-width="1.5"/>
+<text class="m" x="58" y="39" fill="#a9e8df" font-size="13">QIMAH AI  /  WORKFLOW</text>
+<text class="t" x="32" y="81" fill="#f5f7fd" font-size="32" font-weight="650">From discovery to a testable next step</text>
+<text class="t" x="33" y="110" fill="#bdc9df" font-size="16">The visitor journey through the Discovery Studio.</text>
+<path d="M32 127H768" stroke="#36435b"/>
+
+<path d="M63 172v257" stroke="#62779a" stroke-width="1.4" fill="none"/>
+<path d="M63 172v257" class="flowline" stroke="#8bdfd3" stroke-width="2" fill="none" pathLength="100"/>
+<style>
+.flowline{stroke-dasharray:7 100;stroke-dashoffset:7;opacity:0;animation:trace 4s ease-in-out 1}
+@keyframes trace{0%{stroke-dashoffset:7;opacity:0}15%,75%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+@media(prefers-reduced-motion:reduce){.flowline{animation:none}}
+</style>
+<circle cx="63" cy="172" r="21" fill="#192947" stroke="#8195b9"/><text class="m" x="54" y="177" fill="#d4f5ef" font-size="13" font-weight="600">01</text><text class="t" x="108" y="173" fill="#f5f7fd" font-size="23" font-weight="660">Discover</text><text class="t" x="108" y="198" fill="#cbd6ea" font-size="16" font-weight="500">Open the transit × healthcare scenario.</text><text class="t" x="108" y="219" fill="#adbcd5" font-size="15" font-weight="500">See what combining two fictional sources can reveal.</text>
+<circle cx="63" cy="252" r="21" fill="#192947" stroke="#8195b9"/><text class="m" x="54" y="257" fill="#d4f5ef" font-size="13" font-weight="600">02</text><text class="t" x="108" y="253" fill="#f5f7fd" font-size="23" font-weight="660">Test the assumption</text><text class="t" x="108" y="278" fill="#cbd6ea" font-size="16" font-weight="500">Change the distance and see the ranking recalculate.</text><text class="t" x="108" y="299" fill="#adbcd5" font-size="15" font-weight="500">If no candidate qualifies, the studio says so.</text>
+<circle cx="63" cy="332" r="21" fill="#192947" stroke="#8195b9"/><text class="m" x="54" y="337" fill="#d4f5ef" font-size="13" font-weight="600">03</text><text class="t" x="108" y="333" fill="#f5f7fd" font-size="23" font-weight="660">Read the evidence</text><text class="t" x="108" y="358" fill="#cbd6ea" font-size="16" font-weight="500">Check the inputs and why the result changed.</text><text class="t" x="108" y="379" fill="#adbcd5" font-size="15" font-weight="500">Separate the scenario from published national evidence.</text>
+<circle cx="63" cy="412" r="21" fill="#192947" stroke="#8195b9"/><text class="m" x="54" y="417" fill="#d4f5ef" font-size="13" font-weight="600">04</text><text class="t" x="108" y="413" fill="#f5f7fd" font-size="23" font-weight="660">Decide what to test</text><text class="t" x="108" y="438" fill="#cbd6ea" font-size="16" font-weight="500">Name the next test and the evidence still missing.</text><text class="t" x="108" y="459" fill="#adbcd5" font-size="15" font-weight="500">Validate with authorized data before a real pilot.</text>
+<path d="M558 157h209v280H558m15-280v280" fill="none" stroke="#36435b"/>
+<text class="m" x="596" y="190" fill="#c4caff" font-size="13" font-weight="600">DECISION NOTE</text>
+<text class="t" x="596" y="232" fill="#f5f7fd" font-size="17" font-weight="620">What changed?</text>
+<text class="t" x="596" y="258" fill="#f5f7fd" font-size="17" font-weight="620">Why did it change?</text>
+<text class="t" x="596" y="284" fill="#f5f7fd" font-size="17" font-weight="620">What is unproven?</text>
+<text class="t" x="596" y="310" fill="#f5f7fd" font-size="17" font-weight="620">What do we test?</text>
+<path d="M596 343h136" stroke="#62779a" stroke-width="1"/>
+<text class="t" x="596" y="375" fill="#a9e8df" font-size="15" font-weight="500">Test the case,</text>
+<text class="t" x="596" y="396" fill="#a9e8df" font-size="15" font-weight="500">not the headline.</text>
+<text class="t" x="33" y="490" fill="#bdc9df" font-size="13" font-weight="500">EVIDENCE RULE   /   A fictional result is an illustration, not a real-world recommendation.</text>
+
+</svg>

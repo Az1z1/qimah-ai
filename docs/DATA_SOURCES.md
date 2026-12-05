@@ -1,6 +1,13 @@
 # Data sources and governance references
 
-QIMAH includes two different examples: the national benchmark uses published ITU / World Bank data, and the separate, built-in traffic walkthrough uses **synthetic** data and cannot be exported. The teaching example does not represent official Saudi statistics. Before using any uploaded public dataset, verify its original publisher, date, geographic and time coverage, license, and permitted uses. Do not treat synthetic figures as measured national indicators.
+| Scenario | Provenance and limits |
+|---|---|
+| Transit × health discovery | Fictional in-browser stop and facility coordinates on an illustrative grid. No agency or patient records. [Scenario and matching rules](TRANSIT_HEALTH_USE_CASE.md) |
+| National benchmark | Published ITU connectivity data distributed through World Bank WDI. National context only, not local demand or a regional ranking. |
+| Factory teaching examples | Synthetic traffic and metadata examples, not official Saudi statistics. No export. |
+| Local regional benchmark | User-supplied, authorized aggregate inputs with compatible source metadata. No export or public regional upload. |
+
+Before using real inputs, verify the original publisher, date, geographic and time coverage, license, and permitted uses. Do not treat fictional figures as measured indicators.
 
 Candidate official sources (these links identify portals, not verified datasets or blanket reuse licenses):
 
