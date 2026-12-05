@@ -1,4 +1,20 @@
-# Factory workflow
+# QIMAH workflows
+
+## Discovery workflow
+
+[![Discovery workflow: inspect, link, compare, read the evidence, and plan a test.](../assets/qimah-discovery-workflow.svg)](../assets/qimah-discovery-workflow.svg)
+
+1. **Inspect:** open the fictional transit and health inventories.
+2. **Link:** each facility is matched to its closest stop on an illustrative grid.
+3. **Compare:** change the distance threshold and recompute. Eligible facilities affect stop rankings. A run may return no candidate.
+4. **Inspect evidence:** use the matched rows and distance rule to explain the outcome. Straight-line screen results are not walking directions or verified rider demand.
+5. **Plan a test:** confirm source coverage and reuse rights, actual pedestrian access, and potential riders; compare access time and cost per trip against a baseline.
+
+This runs in the browser without a model/API call. See the [matching rules and scenario boundaries](TRANSIT_HEALTH_USE_CASE.md).
+
+## Benchmark factory workflow
+
+The server-side factory is a separate path, not a service behind the fictional discovery scenario. See its place in the [runtime architecture](../README.md#architecture).
 
 ```mermaid
 flowchart TD
@@ -22,6 +38,14 @@ flowchart TD
 ```
 
 ## 90-second demo
+
+| Time | What to do | What it proves |
+|---|---|---|
+| 0–30 s | Start from [QIMAH](https://qimah-ai.vercel.app/) and choose **Discover an opportunity**. Link both fictional inventories at 900 m, then switch to 1,200 m. | The example moves from stop B (3 facilities) to C (2 facilities); the browser recalculates rather than swapping static copy. |
+| 30–55 s | Inspect the matched rows and explain what the data cannot establish. | A screening result is not walking access, validated demand, or a government-authored recommendation. |
+| 55–90 s | Open **Factory**, run **Try the national prototype**, and inspect the decision and source before exporting. | The independent workflow runs on published ITU/WDI data and can export the national benchmark, not a regional ranking. |
+
+## Factory guardrail demo
 
 | Time | What to do | What it proves |
 |---|---|---|
@@ -80,4 +104,5 @@ For local browser verification, start the application, then run:
 python -m pip install -r requirements-browser.txt
 python -m playwright install chromium --only-shell
 python scripts/check_factory_ui.py
+python scripts/check_access_ui.py
 ```
