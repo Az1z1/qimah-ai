@@ -6,7 +6,7 @@
 
 1. **Inspect:** open the fictional transit and health inventories.
 2. **Link:** each facility is matched to its closest stop on an illustrative grid.
-3. **Compare:** change the distance threshold and recompute. Eligible facilities affect stop rankings. A run may return no candidate.
+3. **Compare:** change the distance threshold and recompute. Eligible facilities affect stop rankings. At 1,800 m the example returns no candidate; the inspected stops remain visible without a winner.
 4. **Inspect evidence:** use the matched rows and distance rule to explain the outcome. Straight-line screen results are not walking directions or verified rider demand.
 5. **Plan a test:** confirm source coverage and reuse rights, actual pedestrian access, and potential riders; compare access time and cost per trip against a baseline.
 
@@ -41,15 +41,15 @@ flowchart TD
 
 | Time | What to do | What it proves |
 |---|---|---|
-| 0–30 s | Start from [QIMAH](https://qimah-ai.vercel.app/) and choose **Discover an opportunity**. Link both fictional inventories at 900 m, then switch to 1,200 m. | The example moves from stop B (3 facilities) to C (2 facilities); the browser recalculates rather than swapping static copy. |
+| 0–30 s | Start from [QIMAH](https://qimah-ai.vercel.app/) and choose **Link the data**. Inspect the fictional ranking at 900 m, then switch to 1,200 m and recalculate. | The example moves from stop B (3 facilities) to C (2 facilities); the browser recalculates rather than swapping static copy. |
 | 30–55 s | Inspect the matched rows and explain what the data cannot establish. | A screening result is not walking access, validated demand, or a government-authored recommendation. |
-| 55–90 s | Open **Factory**, run **Try the national prototype**, and inspect the decision and source before exporting. | The independent workflow runs on published ITU/WDI data and can export the national benchmark, not a regional ranking. |
+| 55–90 s | Open **Benchmark** from **More**, run **Try the national prototype**, and inspect the decision and source before exporting. | The independent workflow runs on published ITU/WDI data and can export the national benchmark, not a regional ranking. |
 
 ## Factory guardrail demo
 
 | Time | What to do | What it proves |
 |---|---|---|
-| 0–30 s | Open **Factory** and select **Try the national prototype**. Start at the decision card. | In 2024, the published ITU/WDI national indicator was **44.07 fixed broadband subscriptions per 100 people**. This supports a limited usability trial, not a regional choice, evidence of demand, or approval to launch. |
+| 0–30 s | Open **Benchmark** from **More** and select **Try the national prototype**. Start at the decision card. | In 2024, the published ITU/WDI national indicator was **44.07 fixed broadband subscriptions per 100 people**. This supports a limited usability trial, not a regional choice, evidence of demand, or approval to launch. |
 | 30–65 s | Switch to **Traffic walkthrough · synthetic data**, run it, and show the correction note and trace. | The candidate rows start with Riyadh and Makkah in 2025 and Eastern in 2024. Review excludes the unmatched 2024 row, rebuilds once, and verifies the 2025 pair. The decision remains **Needs evidence**. |
 | 65–90 s | Choose **Regional benchmark · authorized data** and run without the rights declaration. | The decision is **Blocked**. The trace ends at Governance; there is no chart or export. |
 
@@ -96,7 +96,7 @@ Use **people_using** for the percentage of individuals who use the internet, or 
 - **Choose:** the national action is visible without scrolling on the tested phone viewport. **Use your data** switches to authorized aggregates and focuses the source ID; synthetic examples are grouped and labeled.
 - **Analyze:** the active step and busy state reflect the real request, without a progress percentage. Changing inputs removes stale output. Review the actual agent trace after the server responds.
 - **Decide:** the result receives keyboard focus. Use the accessible data table, open the limited pilot plan for eligible national results, or review inputs when the run stops. Regional and synthetic results cannot be exported.
-- Check both Arabic RTL and English LTR at 390 px (touch, reduced motion) and 1365 px, plus overflow checks at 320, 768, and 1024 px. Verify all seven tabs are visible and reachable on phones and desktop; the phone navigation does not require sideways scrolling. GitHub Actions runs the Python tests and the browser smoke test.
+- Check both Arabic RTL and English LTR at 390 px (touch, reduced motion) and 1365 px, plus overflow checks at 320, 768, and 1024 px. Verify all seven destinations are reachable on phones and desktop, including the secondary destinations under **More**; the phone navigation does not require sideways scrolling. GitHub Actions runs the Python tests and the browser smoke test.
 
 For local browser verification, start the application, then run:
 

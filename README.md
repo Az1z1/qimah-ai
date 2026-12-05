@@ -2,7 +2,7 @@
 
 # QIMAH AI
 
-**Discover what two datasets can reveal together.** QIMAH is a bilingual web app for finding and testing data-driven opportunities. The landing page introduces the idea; the discovery workspace lets you reproduce a result, see why it changed, and identify the next test.
+**Discover what two datasets can reveal together.** QIMAH is a bilingual web app for finding and testing data-driven opportunities. The landing page introduces the idea and lets you link the two fictional sources directly. The discovery workspace puts the distance control beside the computed ranking so you can see why it changed and identify the next test.
 
 [Open QIMAH](https://qimah-ai.vercel.app/) · [Transit × health walkthrough](docs/TRANSIT_HEALTH_USE_CASE.md) · [Workflow and demo](docs/WORKFLOW.md) · [Data sources](docs/DATA_SOURCES.md)
 
@@ -138,7 +138,7 @@ No API keys are needed for the main workflow. For optional integrations, copy `.
 .\Run-Qimah-V2.cmd
 ```
 
-Open `http://127.0.0.1:8502/` and choose **Discover an opportunity**. For the separate benchmark, open **Factory** and choose **Try the national prototype**. Use **Use your data** for authorized aggregates or **Change source or try examples** for synthetic walkthroughs. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
+Open `http://127.0.0.1:8502/` and choose **Discover an opportunity**. For the separate benchmark, open **Benchmark** from **More** and choose **Try the national prototype**. Use **Use your data** for authorized aggregates or **Change source or try examples** for synthetic walkthroughs. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
 
 ### Development and checks
 

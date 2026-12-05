@@ -105,6 +105,11 @@ def check_navigation(browser, locale, phone, output):
     expect(page.locator("#nav a")).to_have_count(7)
     for tab in ("overview", "sources", "lab", "economics", "report", "settings", "factory"):
         link = page.locator(f'#nav a[href="#{tab}"]')
+        if not link.is_visible():
+            more = page.locator("#nav .more-nav summary")
+            expect(more).to_be_in_viewport(ratio=1)
+            more.press("Enter")
+            expect(link).to_be_visible()
         expect(link).to_be_in_viewport(ratio=1)
         if phone:
             assert link.bounding_box()["height"] >= 44
@@ -115,7 +120,7 @@ def check_navigation(browser, locale, phone, output):
     assert not errors, errors
     if output:
         page.screenshot(path=output / f"{locale}-{'phone' if phone else 'desktop'}-all-tabs.png")
-    print(f"{locale.upper()} {'phone' if phone else 'desktop'}: all seven tabs visible and reachable")
+    print(f"{locale.upper()} {'phone' if phone else 'desktop'}: all seven destinations reachable")
     page.close()
 
 

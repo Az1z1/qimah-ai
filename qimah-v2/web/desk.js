@@ -1,4 +1,4 @@
-import { renderAccess } from "./access.js?v=access-1";
+import { renderAccess } from "./access.js?v=studio-4";
 import { render as renderFactory, connect as connectFactory } from "./factory.js?v=public-1";
 
 const $=s=>document.querySelector(s), main=$("#main"), nav=$("#nav");
@@ -44,7 +44,7 @@ function sourcesView(){
 }
 function reportView(){
  const b=active()?.brief,r=result?.result;
- if(!b)return region(head("02 / BRIEF",l("موجز القرار","Decision brief"),esc(startError||busy()))+`<button class="primary" data-source="public">${l("تحميل البيانات المنشورة","Load published data")}</button>`);
+ if(!b)return region(head("02 / BRIEF",l("موجز القرار","Decision brief"),esc(startError||l("لم تحلّل بيانات المرصد بعد. حمّل المؤشرات المنشورة لعرض المصادر والنتائج.","No national analysis yet. Load the published indicators to review the sources and results.")))+`<button class="primary" data-source="public">${l("تحميل البيانات المنشورة","Load published data")}</button>`);
  const publicRows=b.trend||[], p=period==="five"?publicRows.slice(-5):publicRows;
  const publicPart=publicRows.length?`<div class="grid three section-gap">${b.metrics.map((v,i)=>`<article class="block metric"><div class="card-top">0${i+1} / ITU-WDI</div><h3>${labels()[i]}</h3><bdi class="figure">${esc(v.value)}</bdi><p class="muted">${i?l("لكل ١٠٠ شخص","per 100 people"):l("من السكان","of population")}</p></article>`).join("")}</div><article class="block section-gap"><h2>${l("اتجاه الاتصال الرقمي","Digital connectivity trend")}</h2><div class="control-row">${field(l("المؤشر","Indicator"),`<select id="metric">${labels().map((n,i)=>`<option value="${i}" ${metric===i?"selected":""}>${n}</option>`).join("")}</select>`)}${field(l("الفترة","Time range"),`<select id="period"><option value="all" ${period==="all"?"selected":""}>${l("كل السنوات","All years")}</option><option value="five" ${period==="five"?"selected":""}>${l("أحدث ٥ سنوات","Last 5 years")}</option></select>`)}</div><div id="report-data">${reportData(p)}</div></article>`:`<article class="block section-gap"><h2>${l("جودة البيانات","Data quality")}</h2>${gridTable([l("المصدر","Source"),l("صفوف","Rows"),l("ناقص","Missing")],(r.profiles||[]).map(x=>[x.name,x.rows,x.missing_percent+"%"]))}</article>`;
  return region(head("02 / BRIEF",l("موجز القرار","Decision brief"),l("ما تثبته الأرقام، وما يظل بحاجة إلى التحقق.","What the data supports and what still needs validation."))+`<article class="block feature"><div class="action-row"><div><span class="pill">${esc(b.source_kind)}</span> <bdi>${esc(b.coverage)}</bdi></div><button id="download" class="ghost">${l("تنزيل تقرير HTML","Download HTML brief")} ↓</button></div><h2 class="detail-line">${esc(b.headline)}</h2><p>${esc(b.action)}</p></article>${publicPart}
@@ -76,7 +76,10 @@ function paint(){
  $("[data-t=footer]").textContent=l("مشروع تعليمي مستقل. لا يمثل منتجًا رسميًا أو اعتمادًا من سدايا.","Independent educational project. Not an official SDAIA product or endorsement.");
  $("#lang").textContent=l("EN","العربية");$("#lang").setAttribute("aria-label",l("Switch to English","التبديل إلى العربية"));
  nav.setAttribute("aria-label",l("التنقل الرئيسي","Main navigation"));
- nav.innerHTML=keys.map(k=>`<a href="#${k}" ${k===current?'aria-current="page"':""}>${names[lang][keys.indexOf(k)]}</a>`).join("");
+ const mainNav = [["overview",l("اكتشف","Discover")],["report",l("راجع الأدلة","Evidence")],["economics",l("قيّم الأثر","Impact")]];
+ const extras = ["factory","sources","lab","settings"];
+ const navLink = (k,label)=>`<a href="#${k}" ${k===current?'aria-current="page"':""}>${label}</a>`;
+ nav.innerHTML=mainNav.map(([k,label])=>navLink(k,label)).join("")+`<details class="more-nav"><summary>${l("المزيد","More")}</summary><div>${extras.map(k=>navLink(k,names[lang][keys.indexOf(k)])).join("")}</div></details>`;
  main.innerHTML=views[current]();
  bind();
 }
@@ -96,10 +99,10 @@ function bind(){
  for(const bar of document.querySelectorAll(".scenario-bar i[data-width]"))bar.style.width=bar.dataset.width;
  if(current==='factory')connectFactory(factoryContext());
  const start=$("#access-start");
- if(start)start.onclick=e=>{e.preventDefault();const heading=$("#access-case");heading.focus({preventScroll:true});heading.scrollIntoView({block:"start"});};
+ if(start)start.onclick=e=>{e.preventDefault();const heading=$("#access-result")||$("#access-case");heading.focus({preventScroll:true});heading.scrollIntoView({block:"start"});};
  const access=$("#access-form");
  if(access)access.onsubmit=e=>{e.preventDefault();const value=Number(new FormData(access).get("walk"));
-   if(![600,900,1200].includes(value))return;
+   if(![600,900,1200,1800].includes(value))return;
    accessState.walk=value;accessState.active=true;paint();const panel=$("#access-result");
    panel.focus({preventScroll:true});panel.scrollIntoView({block:"nearest"});speak(l("اكتمل ربط البيانات.","Data matching complete."));
  };
