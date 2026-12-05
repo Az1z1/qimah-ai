@@ -46,7 +46,14 @@ Open the discovery scenario, link the two inventories, and change the threshold.
 
 ### Proposed national data collaboration
 
-The examples below illustrate possible inputs for a later pilot. **None of these organizations is connected or confirmed as a partner.** The [concept diagram](assets/qimah-national-architecture.svg) is not the system that runs today.
+[![Proposed national architecture: data owners feed authorized aggregation; QIMAH combines compatible sources and screens opportunities; the service owner receives evidence and a pilot plan. SDAIA is governance context, not a connected source.](assets/qimah-national-architecture.svg)](assets/qimah-national-architecture.svg)
+
+This diagram is **proposed**, not the system that runs today. **None of the organizations is connected or confirmed as a partner.** SDAIA is shown as strategic and governance context, not as a data intake point.
+
+1. **Data owners:** health, transport, traffic, and statistics organizations are illustrative participants.
+2. **Governed intake:** collect only published or explicitly authorized aggregates and verify scope, reuse rights, documentation, and comparability before linking.
+3. **QIMAH analysis:** link compatible sources, surface candidates, and examine the evidence and feasibility.
+4. **Decision owner:** review the ranked opportunity, its justification and gaps, and a measurable pilot plan; decide whether to pilot, collect more evidence, or stop.
 
 | Potential participant | Example contribution to evaluate |
 |---|---|
