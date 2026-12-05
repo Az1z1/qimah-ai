@@ -177,3 +177,9 @@ Use a feature branch, smoke-test the affected browser flow, run the local tests,
 ### Public web deployment
 
 The root `public_web.py` is the restricted Vercel entrypoint. It serves the same bilingual interface and runs the existing Python workflow against bundled public indicators and synthetic examples. It does not enable uploads, remote URL fetching, configured model providers, third-party readers, or regional input. Vercel installs the pinned runtime dependencies declared in `pyproject.toml`. The local launcher continues to use the original server. Public requests do not require keys.
+
+## License
+
+**Proprietary software. All rights reserved.** See [LICENSE](LICENSE) for the terms covering the original QIMAH AI materials in the current version. The repository stays public for review; public visibility is not an open-source license. Prior releases and copies lawfully obtained under the MIT license retain their existing rights under that license.
+
+Third-party components are governed by their own licenses. The bundled ITU / World Bank data remains CC BY 4.0 as documented in [Data sources and licences](docs/DATA_SOURCES.md).
