@@ -1,3 +1,4 @@
+import { renderAccess } from "./access.js?v=access-1";
 import { render as renderFactory, connect as connectFactory } from "./factory.js?v=public-1";
 
 const $=s=>document.querySelector(s), main=$("#main"), nav=$("#nav");
@@ -5,7 +6,7 @@ const hosted=document.documentElement.dataset.qimahMode==="public";
 const keys=["overview","factory","sources","lab","economics","report","settings"];
 const met=["internet_users_pct","fixed_broadband_per_100","mobile_subscriptions_per_100"];
 let lang=localStorage.getItem("qimah-lang")==="en"?"en":"ar", current, result=null, national=null, info={}, catalogue=[], period="all", metric=0, eco=null, model=null, reference=null, assumptions={}, waiting=false, startError="";
-const names={ar:["نظرة عامة","المصنع","مكتبة البيانات","مختبر الفرص","الجدوى","موجز الأدلة","الإعدادات"],en:["Overview","Factory","Data library","Opportunity lab","Economics","Evidence brief","Settings"]};
+const names={ar:["اكتشف فرصة","المرصد الوطني","مكتبة البيانات","مختبر الفرص","الجدوى","موجز الأدلة","الإعدادات"],en:["Discover","National benchmark","Data library","Opportunity lab","Economics","Evidence brief","Settings"]};
 const l=(a,b)=>lang==="ar"?a:b, esc=v=>String(v??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const labels=()=>[l("مستخدمو الإنترنت","Internet users"),l("اشتراكات النطاق الثابت","Fixed broadband subscriptions"),l("اشتراكات الجوال","Mobile subscriptions")];
 const number=(v,d=2)=>v==null?"—":new Intl.NumberFormat("en",{maximumFractionDigits:d}).format(v);
@@ -30,12 +31,8 @@ function gridTable(labels,rows){return `<div class="tablebox"><table><thead><tr>
 function field(text,control){return `<label class="field"><span>${text}</span>${control}</label>`}
 function confirm(text=l("أوافق على هذا الطلب","I approve this request")){return `<label class="choice detail-line"><input name="consent" type="checkbox" required>${text}</label>`}
 function button(text,cls="primary"){return `<div class="actions"><button class="${cls}">${text}</button></div>`}
-function overview(){
- const points=national?.result?.connectivity_trends||[], row=points.at(-1);
- return `<section class="hero"><div class="wrap hero-grid"><div class="copy" data-enter><span class="eyebrow">${l("مصنع منتجات البيانات","Saudi data product factory")}</span><h1>${l("من البيانات<br>إلى <em>منتج قابل للتجربة.</em>","From data to a <em>testable product.</em>")}</h1><p>${l("اكتشف الفرصة، افحص أدلة السوق والحقوق، وابنِ نموذجًا أوليًا يمكن قياسه.","Discover an opportunity, review market evidence and rights, and build a prototype you can measure.")}</p><div class="actions">${link("factory",l("ابدأ بناء المنتج","Start building"),"primary")}${link("sources",l("استكشف المصادر","Explore sources"))}</div><p class="hero-note">${l("من بيانات الاتحاد الدولي للاتصالات عبر البنك الدولي.","ITU data via the World Bank.")}</p></div>
- <div class="app-frame ${row?"":"busy"}" data-enter><div class="frame-head"><span>${l("مرصد الاتصال الرقمي","Digital connectivity")}</span><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="frame-inner"><div class="frame-title"><div><h2>${labels()[0]}</h2><p class="small">${row?`<bdi dir="ltr">${points[0].year}–${row.year}</bdi> · ITU / WDI`:esc(startError||busy())}</p></div><bdi class="figure">${row?number(row[met[0]])+"%":"—"}</bdi></div>${row?chart(points,0,true):`<div class="loading-chart"></div>`}<div class="frame-metrics">${[1,2].map(i=>`<div><span>${labels()[i]}</span><strong><bdi>${number(row?.[met[i]])}</bdi></strong></div>`).join("")}</div></div></div></div></section>
- <section class="workspace"><div class="wrap"><div class="pagehead"><span class="eyebrow">01 / 02 / 03</span><h2>${l("من المصدر إلى اختبار المنتج","From source to product trial")}</h2></div><div class="grid three">${[[l("اعرف المصدر","Trace the source"),l("راجع الجهة وتاريخ التحديث والترخيص.","Check the publisher, update date and licence.")],[l("افصل الدليل عن الفرضية","Separate fact from hypothesis"),l("المؤشر يرصد ما حدث، والمحاكي يختبر ما قد يحدث.","Indicators show what happened; scenarios test what might happen.")],[l("ابنِ واختبر","Build and verify"),l("ابنِ مرصدًا من بيانات فعلية، ثم اختبره تقنيًا وقِس أثر تجربته.","Build a benchmark from real data, run technical checks, and measure a trial.")]].map((r,i)=>`<article class="block"><div class="card-top">0${i+1}</div><h3>${r[0]}</h3><p class="muted">${r[1]}</p></article>`).join("")}</div></div></section>`
-}
+const accessState={active:false,walk:900};
+function overview(){return renderAccess({l,link,state:accessState});}
 
 function sourcesView(){
  return region(head("01 / SOURCES",l("ابدأ من المصدر","Start with the source"),hosted?l("بيانات سعودية منشورة وأمثلة تعليمية منفصلة.","Published Saudi data and separate teaching examples."):l("بيانات سعودية موثقة، مثال تعليمي، أو بياناتك أنت.","Published Saudi data, a teaching example, or your own data."))+`
@@ -71,7 +68,7 @@ const factoryContext=()=>({l,esc,head,region,hosted,field,button,gridTable,api,n
 const views={overview,factory:()=>renderFactory(factoryContext()),sources:sourcesView,report:reportView,lab:labView,economics:economicsView,settings:settingsView};
 function paint(){
  const raw=location.hash.slice(1);
- current=keys.includes(raw)?raw:"factory";
+ current=keys.includes(raw)?raw:"overview";
  document.documentElement.lang=lang;document.documentElement.dir=l("rtl","ltr");
  document.title=l("قيمة | QIMAH","QIMAH | Data workspace");
  const brand=document.querySelector(".brand strong");brand.textContent=l("قيمة","QIMAH");
@@ -79,7 +76,7 @@ function paint(){
  $("[data-t=footer]").textContent=l("مشروع تعليمي مستقل. لا يمثل منتجًا رسميًا أو اعتمادًا من سدايا.","Independent educational project. Not an official SDAIA product or endorsement.");
  $("#lang").textContent=l("EN","العربية");$("#lang").setAttribute("aria-label",l("Switch to English","التبديل إلى العربية"));
  nav.setAttribute("aria-label",l("التنقل الرئيسي","Main navigation"));
- nav.innerHTML=["factory",...keys.filter(k=>k!=="factory")].map(k=>`<a href="#${k}" ${k===current?'aria-current="page"':""}>${names[lang][keys.indexOf(k)]}</a>`).join("");
+ nav.innerHTML=keys.map(k=>`<a href="#${k}" ${k===current?'aria-current="page"':""}>${names[lang][keys.indexOf(k)]}</a>`).join("");
  main.innerHTML=views[current]();
  bind();
 }
@@ -91,13 +88,21 @@ async function analyze(data,jump=true){
    if(data.source==="public")national=v;
    if(jump||!result){result=v;model=null;period="all";metric=0}
    startError="";
-   if(jump&&current!=="report") location.hash="report";else if(jump||current==="overview"||current==="report")paint();
+   if(jump&&current!=="report") location.hash="report";else if(jump||current==="report")paint();
    speak(l("التحليل جاهز.","Analysis is ready."));
- }catch(err){startError=err.message;if(jump){throw err}else if(current==="overview"||current==="report")paint()}finally{waiting=false}
+ }catch(err){startError=err.message;if(jump){throw err}else if(current==="report")paint()}finally{waiting=false}
 }
 function bind(){
  for(const bar of document.querySelectorAll(".scenario-bar i[data-width]"))bar.style.width=bar.dataset.width;
  if(current==='factory')connectFactory(factoryContext());
+ const start=$("#access-start");
+ if(start)start.onclick=e=>{e.preventDefault();const heading=$("#access-case");heading.focus({preventScroll:true});heading.scrollIntoView({block:"start"});};
+ const access=$("#access-form");
+ if(access)access.onsubmit=e=>{e.preventDefault();const value=Number(new FormData(access).get("walk"));
+   if(![600,900,1200].includes(value))return;
+   accessState.walk=value;accessState.active=true;paint();const panel=$("#access-result");
+   panel.focus({preventScroll:true});panel.scrollIntoView({block:"nearest"});speak(l("اكتمل ربط البيانات.","Data matching complete."));
+ };
  for(const b of document.querySelectorAll("[data-source]"))b.onclick=async()=>{let old=b.textContent;b.disabled=true;b.textContent=busy();try{await analyze({source:b.dataset.source})}catch(e){notice(e.message,true)}finally{if(b.isConnected){b.disabled=false;b.textContent=old}}};
  for(const control of [$("#metric"),$("#period")])if(control)control.onchange=()=>{metric=Number($("#metric").value);period=$("#period").value;const items=active().brief.trend;$("#report-data").innerHTML=reportData(period==="five"?items.slice(-5):items);speak(l("تم تحديث التشارت","Chart updated"));};
  const down=$("#download");if(down)down.onclick=()=>{const href=URL.createObjectURL(new Blob([active().html],{type:"text/html;charset=UTF-8"}));const a=document.createElement("a");a.href=href;a.download="qimah-decision-brief-"+lang+".html";a.click();setTimeout(()=>URL.revokeObjectURL(href),1500)};
