@@ -34,7 +34,11 @@ def check(browser, url, mobile, english):
     expect(page.locator("#factory-year")).to_be_visible()
     expect(page.locator("#factory-download")).to_have_count(0)
     for tab in ("overview", "sources", "lab", "economics", "report", "settings"):
-        page.locator(f'#nav a[href="#{tab}"]').click()
+        link = page.locator(f'#nav a[href="#{tab}"]')
+        if not link.is_visible():
+            page.locator("#nav .more-nav summary").click()
+        expect(link).to_be_visible()
+        link.click()
         expect(page.locator("main h1")).to_be_visible()
         expect(page.locator("#upload-form, #url-form, #ref-form, #review-form")).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), tab

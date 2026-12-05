@@ -138,7 +138,7 @@ No API keys are needed for the main workflow. For optional integrations, copy `.
 .\Run-Qimah-V2.cmd
 ```
 
-Open `http://127.0.0.1:8502/` and choose **Discover an opportunity**. For the separate benchmark, open **National Observatory** from **More** and choose **Try the national prototype**. Use **Use your data** for authorized aggregates or **Change source or try examples** for synthetic walkthroughs. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
+Open `http://127.0.0.1:8502/` and choose **Discover an opportunity**. For the separate benchmark, open **Benchmark** from **More** and choose **Try the national prototype**. Use **Use your data** for authorized aggregates or **Change source or try examples** for synthetic walkthroughs. Optional demand evidence and economics stay out of the way until you need them. Download the national HTML prototype or follow the [90-second demo](docs/WORKFLOW.md#90-second-demo) to see a real national benchmark, a synthetic correction, and a blocked run.
 
 ### Development and checks
 

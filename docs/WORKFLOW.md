@@ -43,13 +43,13 @@ flowchart TD
 |---|---|---|
 | 0–30 s | Start from [QIMAH](https://qimah-ai.vercel.app/) and choose **Link the data**. Inspect the fictional ranking at 900 m, then switch to 1,200 m and recalculate. | The example moves from stop B (3 facilities) to C (2 facilities); the browser recalculates rather than swapping static copy. |
 | 30–55 s | Inspect the matched rows and explain what the data cannot establish. | A screening result is not walking access, validated demand, or a government-authored recommendation. |
-| 55–90 s | Open **National Observatory** from **More**, run **Try the national prototype**, and inspect the decision and source before exporting. | The independent workflow runs on published ITU/WDI data and can export the national benchmark, not a regional ranking. |
+| 55–90 s | Open **Benchmark** from **More**, run **Try the national prototype**, and inspect the decision and source before exporting. | The independent workflow runs on published ITU/WDI data and can export the national benchmark, not a regional ranking. |
 
 ## Factory guardrail demo
 
 | Time | What to do | What it proves |
 |---|---|---|
-| 0–30 s | Open **National Observatory** from **More** and select **Try the national prototype**. Start at the decision card. | In 2024, the published ITU/WDI national indicator was **44.07 fixed broadband subscriptions per 100 people**. This supports a limited usability trial, not a regional choice, evidence of demand, or approval to launch. |
+| 0–30 s | Open **Benchmark** from **More** and select **Try the national prototype**. Start at the decision card. | In 2024, the published ITU/WDI national indicator was **44.07 fixed broadband subscriptions per 100 people**. This supports a limited usability trial, not a regional choice, evidence of demand, or approval to launch. |
 | 30–65 s | Switch to **Traffic walkthrough · synthetic data**, run it, and show the correction note and trace. | The candidate rows start with Riyadh and Makkah in 2025 and Eastern in 2024. Review excludes the unmatched 2024 row, rebuilds once, and verifies the 2025 pair. The decision remains **Needs evidence**. |
 | 65–90 s | Choose **Regional benchmark · authorized data** and run without the rights declaration. | The decision is **Blocked**. The trace ends at Governance; there is no chart or export. |
 
