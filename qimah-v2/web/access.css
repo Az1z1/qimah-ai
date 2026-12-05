@@ -15,3 +15,4 @@
 .access-links{stroke:#4f46e5;stroke-width:2.7;stroke-dasharray:6 4}
 .access-secondary summary,.access-evidence summary{cursor:pointer;font-weight:700}
 @media(max-width:580px){.access-controls{grid-template-columns:minmax(0,1fr)}.access-controls button{justify-content:center;width:100%}}
+@media(min-width:961px) and (max-width:1120px){.bar nav{gap:9px}.bar nav a{font-size:.88rem}}

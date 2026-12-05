@@ -6,7 +6,7 @@ const hosted=document.documentElement.dataset.qimahMode==="public";
 const keys=["overview","factory","sources","lab","economics","report","settings"];
 const met=["internet_users_pct","fixed_broadband_per_100","mobile_subscriptions_per_100"];
 let lang=localStorage.getItem("qimah-lang")==="en"?"en":"ar", current, result=null, national=null, info={}, catalogue=[], period="all", metric=0, eco=null, model=null, reference=null, assumptions={}, waiting=false, startError="";
-const names={ar:["اكتشف فرصة","المرصد الوطني","مكتبة البيانات","مختبر الفرص","الجدوى","موجز الأدلة","الإعدادات"],en:["Discover","National benchmark","Data library","Opportunity lab","Economics","Evidence brief","Settings"]};
+const names={ar:["اكتشف فرصة","المرصد الوطني","مكتبة البيانات","مختبر الفرص","الجدوى","موجز الأدلة","الإعدادات"],en:["Discover","Benchmark","Sources","Opportunity lab","Economics","Evidence","Settings"]};
 const l=(a,b)=>lang==="ar"?a:b, esc=v=>String(v??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const labels=()=>[l("مستخدمو الإنترنت","Internet users"),l("اشتراكات النطاق الثابت","Fixed broadband subscriptions"),l("اشتراكات الجوال","Mobile subscriptions")];
 const number=(v,d=2)=>v==null?"—":new Intl.NumberFormat("en",{maximumFractionDigits:d}).format(v);
